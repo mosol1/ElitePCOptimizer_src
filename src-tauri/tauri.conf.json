@@ -1,0 +1,57 @@
+
+{
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "windows": {
+      "certificateThumbprint": null,
+      "digestAlgorithm": "sha256",
+      "timestampUrl": ""
+    },
+    "publisher": "Elite Tweaking Utilities ©",
+    "copyright": "Copyright Notice",
+    "icon": [
+      "icons/icon.ico"
+    ],
+    "resources": [
+      "resources",
+      "resources/icon.png"
+    ],
+    "externalBin": [],
+    "category": "Optimization",
+    "shortDescription": "Fully Optimize your PC for Gaming",
+    "longDescription": "Fully Optimize your PC for Gaming"
+  },
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:5173"
+  },
+  "productName": "Elite PC Optimizer",  
+  "version": "0.1.0",
+  "identifier": "com.elite-optimizer.dev",
+
+  "app": {
+    "security": {
+      "csp": null
+    },
+    "windows": [
+      {
+        "title": "Elite PC Optimizer",
+        "width": 1500,
+        "height": 820,
+        "resizable": true,
+        "fullscreen": false,
+        "transparent": true,
+        "decorations": false
+      }
+    ],
+    "trayIcon": {
+      "iconPath": "icons/icon.ico",
+      "iconAsTemplate": true,
+      "menu_on_left_click": true
+    },
+    "withGlobalTauri": false
+  }
+}

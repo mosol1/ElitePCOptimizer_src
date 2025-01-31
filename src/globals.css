@@ -1,0 +1,363 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply box-border list-none p-0 m-0 scroll-smooth select-none;
+  }
+
+  body {
+    @apply bg-primary text-white min-h-screen font-inter;
+  }
+
+}
+/* For WebKit browsers (Chrome, Safari, Edge) */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px; /* Width of the scrollbar */
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent; /* Hide the track */
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.3); /* Thumb color */
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.5); /* Thumb color on hover */
+}
+
+.custom-scrollbar::-webkit-scrollbar-button {
+  display: none; /* Hide the arrows (top and bottom buttons) */
+}
+
+/* For Firefox */
+.custom-scrollbar {
+  scrollbar-width: thin; /* "auto" or "thin" */
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent; /* Thumb color and transparent track */
+}
+
+/* Add a purple filter to SVGs when selected */
+.filter-purple {
+  color: #5B2AAB;
+}
+
+
+@layer utilities {
+  /* TYPOGRAPHY */
+  .h1-bold {
+    @apply text-[36px] font-bold leading-[140%] tracking-tighter;
+  }
+
+  .h1-semibold {
+    @apply text-[36px] font-semibold leading-[140%] tracking-tighter;
+  }
+
+  .h2-bold {
+    @apply text-[30px] font-bold leading-[140%] tracking-tighter;
+  }
+
+  .h3-bold {
+    @apply text-[24px] font-bold leading-[140%] tracking-tighter;
+  }
+
+  .base-semibold {
+    @apply text-[16px] font-semibold leading-[140%] tracking-tighter;
+  }
+
+  .base-medium {
+    @apply text-[16px] font-medium leading-[140%];
+  }
+
+  .base-regular {
+    @apply text-[16px] font-normal leading-[140%];
+  }
+
+  .body-bold {
+    @apply text-[18px] font-bold leading-[140%];
+  }
+
+  .body-medium {
+    @apply text-[18px] font-medium leading-[140%];
+  }
+
+  .small-semibold {
+    @apply text-[14px] font-semibold leading-[140%] tracking-tighter;
+  }
+
+  .small-medium {
+    @apply text-[14px] font-medium leading-[140%];
+  }
+
+  .small-regular {
+    @apply text-[14px] font-normal leading-[140%];
+  }
+
+  .subtle-semibold {
+    @apply text-[12px] font-semibold leading-[140%];
+  }
+
+  .tiny-medium {
+    @apply text-[10px] font-medium leading-[140%];
+  }
+
+  .truncate {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  
+  @font-face {
+    font-family: 'lmao';
+    src: url('./font/Poppins-ExtraBold.ttf') format('truetype');
+    font-weight: 800;
+    font-style: normal;
+  }
+  
+  /* UTILITIES */
+  .invert-white {
+    @apply invert brightness-0 transition;
+  }
+
+  .flex-center {
+    @apply flex justify-center items-center;
+  }
+
+  .flex-between {
+    @apply flex justify-between items-center;
+  }
+
+  .flex-start {
+    @apply flex justify-start items-center;
+  }
+
+
+  .common-container {
+    @apply flex flex-col flex-1 items-center gap-10 overflow-scroll py-10 px-5 md:px-8 lg:p-14 custom-scrollbar;
+  }
+
+  /* My custom shii */
+  .progress-bar-container {
+    width: 100%;
+    height: 24px;
+    background-color: #1f1f1f; /* Dark background for contrast */
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+  }
+  
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(45deg, #ff00ff, #9d00ff, #5700ff);
+    background-size: 200% 100%;
+    border-radius: 20px;
+    animation: gradient-slide 8s linear infinite; /* Smoother gradient slide */
+    position: relative;
+    transition: width 0.025s ease-in-out, border-radius 0.025s ease-in-out; /* Smooth width and radius updates */
+  }
+  
+  .progress-bar::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.2),
+      rgba(255, 255, 255, 0.2) 10px,
+      transparent 10px,
+      transparent 20px
+    );
+    animation: stripe-slide 2s linear infinite; /* Smoother stripe slide */
+    transition: opacity 0.2s ease-in-out; /* Smooth fade-out when animation stops */
+  }
+  
+  @keyframes gradient-slide {
+    0% {
+      background-position: 0% 0%;
+    }
+    100% {
+      background-position: 100% 0%;
+    }
+  }
+  
+  @keyframes stripe-slide {
+    0% {
+      background-position: 0 0;
+    }
+    100% {
+      background-position: 40px 0; /* Smooth stripe movement */
+    }
+  }
+  
+  /* App */
+
+  /* Frames */
+  .secondary-frame-container {
+    @apply bg-secondary/80 border-secondary-border border-[1px] ;
+  }
+  /* Home */
+
+  /* Profile */
+  .profile-container {
+    @apply flex flex-col items-center flex-1 gap-10 overflow-scroll py-10 px-5 md:p-14 custom-scrollbar;
+  }
+
+  .profile-inner_container {
+    @apply flex items-center md:mb-8 xl:items-start gap-8 flex-col xl:flex-row relative max-w-5xl w-full;
+  }
+
+  .profile-tab {
+    @apply flex-center gap-3 py-4 w-48 bg-dark-2  transition flex-1 xl:flex-initial;
+  }
+
+
+
+
+  /* Left sidebar */
+  .leftsidebar {
+    @apply hidden md:flex px-6 py-10 flex-col justify-between min-w-[200px] bg-primary rounded-3xl;
+  }
+
+  .leftsidebar-link {
+    @apply rounded-lg base-medium hover:bg-primary-500 transition;
+  }
+  .leftsidebar-subcomponent {
+    @apply rounded-md w-28 p-1 ml-1 hover:bg-[#28272A] transition text-sm text-white hover:text-gray-300;
+  }
+  
+
+  /* Right sidebar */
+  .rightsidebar {
+    @apply hidden md:flex px-6 py-10 flex-col justify-between min-w-[400px] bg-primary rounded-3xl;
+  }
+  .view-all {
+    color: #63488F;
+    text-decoration: none;
+    font-size: 14px;
+    position: absolute;
+    right: 30px;
+    top: 20px;
+  }
+  
+  
+  .frame::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(145deg, rgba(0, 255, 255, 0.2), rgba(255, 0, 255, 0.15));
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  
+  /* Titlebar */
+  .titlebar {
+    @apply w-full bg-background h-10;
+  }
+
+  .tooltip-container {
+    position: relative;
+  }
+  .tooltip {
+    position: absolute;
+    bottom: 120%;
+    left: 50%;
+    transform: translateX(-20%);
+    transform: translateY(20%);
+    background-color: rgba(18, 17, 22, 0.9);
+    color: #09090B;
+    padding: 10px;
+    border-radius: 8px;
+    border:rgba(30, 28, 28) 1px solid;
+    font-size: 12px;
+    word-wrap: break-word; /* Ensure long words break and wrap to the next line */
+    line-height: 1.5; /* Add spacing between lines */
+    white-space: normal; /* Allow text to wrap within the tooltip */
+    z-index: 1000;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    display: none;
+    width: max-content;
+    min-width: 150px;
+    max-width: 300px;
+  }
+  .tooltip-container:hover .tooltip {
+    display: block;
+  }
+  .tooltip .flex {
+    align-items: center;
+  }
+  .tooltip img {
+    display: inline-block;
+  }
+  /* User card */
+  .user-card {
+    @apply flex-center flex-col gap-4 border border-dark-4 rounded-[20px] px-5 py-8;
+  }
+
+
+}
+
+@layer components {
+  /* SHADCN COMPONENTS */
+  /* Form */
+  .shad-form_label {
+    @apply text-white !important;
+  }
+
+  .shad-form_message {
+    @apply text-red !important;
+  }
+
+  .shad-input {
+    @apply h-12 bg-dark-4  border-none placeholder:text-light-4 focus-visible:ring-1 focus-visible:ring-offset-1 ring-offset-light-3 !important;
+  }
+
+  .shad-textarea {
+    @apply h-36 bg-dark-3 rounded-xl border-none focus-visible:ring-1 focus-visible:ring-offset-1 ring-offset-light-3 !important;
+  }
+
+  /* Button */
+  .shad-button_primary {
+    @apply bg-accent hover:bg-accent-hover border-[#302E2E] border-[1px] flex gap-2 rounded-[8px] items-center justify-center !important;
+  }
+
+  .shad-button_secondary {
+    @apply h-12 border-[8px] bg-secondary px-5 text-secondary-text flex gap-2 !important;
+  }
+  .shad-button_deny {
+    @apply bg-deny hover:bg-deny-hover px-5 text-light-1 flex gap-2 !important;
+  }
+  .shad-button_special { border-radius: 8px; padding: 0 1.25rem; display: flex; flex-direction: row;  align-items: center; gap: 0.5rem;   background: linear-gradient(to right, rgba(255, 151, 188, 0.5) 0%, rgba(97, 17, 165, 0.5) 100%) !important;
+  }
+
+  .shad-button_discord {
+    @apply h-12 bg-discord px-5 text-off-white font-bold flex gap-2 !important;
+  }
+
+  .shad-button_ghost {
+    @apply flex gap-4 items-center justify-start hover:bg-transparent hover:text-white !important;
+  }
+
+  .shad-dialog {
+    @apply bg-[#09090B] border-[1px] border-[#27272A] !important;
+  }
+}
+/*
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+  */
