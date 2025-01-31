@@ -1,4 +1,3 @@
-
 {
   "bundle": {
     "active": true,
@@ -20,7 +19,8 @@
     "externalBin": [],
     "category": "Optimization",
     "shortDescription": "Fully Optimize your PC for Gaming",
-    "longDescription": "Fully Optimize your PC for Gaming"
+    "longDescription": "Fully Optimize your PC for Gaming",
+    "createUpdaterArtifacts": true
   },
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -28,10 +28,9 @@
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5173"
   },
-  "productName": "Elite PC Optimizer",  
+  "productName": "Elite PC Optimizer",
   "version": "0.1.0",
   "identifier": "com.elite-optimizer.dev",
-
   "app": {
     "security": {
       "csp": null
@@ -39,8 +38,8 @@
     "windows": [
       {
         "title": "Elite PC Optimizer",
-        "width": 1500,
-        "height": 820,
+        "width": 1550,
+        "height": 870,
         "resizable": true,
         "fullscreen": false,
         "transparent": true,
@@ -48,10 +47,17 @@
       }
     ],
     "trayIcon": {
+      "id": "main-tray",
       "iconPath": "icons/icon.ico",
       "iconAsTemplate": true,
-      "menu_on_left_click": true
+      "showMenuOnLeftClick": true
     },
     "withGlobalTauri": false
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [],
+      "pubkey": ""
+    }
   }
 }

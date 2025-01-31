@@ -1,0 +1,13 @@
+flask
+Flask-Cors
+requests
+psutil
+pypresence
+discord.py
+wmi
+GPUtil
+elevate
+pywin32
+py-cpuinfo
+pycryptodome
+pymongo
