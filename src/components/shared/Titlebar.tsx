@@ -1,21 +1,10 @@
-import { getCurrentWindow } from "@tauri-apps/api/window";
+import { getCurrentWindow, Window } from "@tauri-apps/api/window";
 import { useEffect, useState } from "react";
-import clsx from "clsx";
-import {
-  isPermissionGranted,
-  requestPermission,
-  sendNotification,
-} from '@tauri-apps/plugin-notification';
+import clsx from "clsx"; // Optional: Install clsx for cleaner class merging
+
 
 interface TitlebarProps {
-  className?: string;
-}
-
-let permissionGranted = await isPermissionGranted();
-
-if (!permissionGranted) {
-  const permission = await requestPermission();
-  permissionGranted = permission === 'granted';
+  className?: string; // Optional custom className
 }
 
 const Titlebar: React.FC<TitlebarProps> = ({ className }) => {
@@ -26,6 +15,7 @@ const Titlebar: React.FC<TitlebarProps> = ({ className }) => {
       const window = await getCurrentWindow();
       setAppWindow(window);
     };
+
     initializeWindow();
   }, []);
 
@@ -34,9 +24,7 @@ const Titlebar: React.FC<TitlebarProps> = ({ className }) => {
   };
 
   const closeWindow = async () => {
-    sendNotification({ title: "Minimized to Tray", body: "The app is still running in the system tray." });
-    // Emit a custom event to the Rust backend
-    appWindow?.close();
+    await appWindow?.hide(); // Hide the window instead of closing
   };
 
   return (
@@ -84,6 +72,5 @@ const Titlebar: React.FC<TitlebarProps> = ({ className }) => {
     </section>
   );
 };
-
 
 export default Titlebar;
