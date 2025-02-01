@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Titlebar from '@/components/shared/Titlebar';
-import { invoke } from '@tauri-apps/api/core';  // Importing invoke from Tauri API
+import { invoke } from '@tauri-apps/api/core';  
 
 const WarningPage = () => {
     const openInBrowser = async (url: string) => {
@@ -75,7 +75,7 @@ const WarningPage = () => {
                                 href="#"
                                 onClick={(e) => {
                                     e.preventDefault(); // Prevent default behavior
-                                    openInBrowser('https://elitetweaks.com/terms'); // Open in browser
+                                    openInBrowser("https://elitetweaks.com/terms"); // Open in browser
                                 }}
                                 className="text-blue-400 underline"
                             >

@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { Separator } from "@/components/ui/separator";
+//import { Separator } from "@/components/ui/separator";
 import { ChevronRight, Gamepad, HardDrive, Wifi } from "lucide-react";
 
 const Home = () => {
@@ -12,7 +11,7 @@ const Home = () => {
   const [displayedProgress, setDisplayedProgress] = useState(0);
   const [optimizations, setOptimizations] = useState({ dwordCount: 0, totalOptimizations: 0 });
   const [username, setUsername] = useState("");
-  const [cpu_info, setCpu_info] = useState("");
+  //const [cpu_info, setCpu_info] = useState("");
   const [gpuUsage, setGpuUsage] = useState(""); // Default GPU usage for testing
   const [gpu_info, setGpu_info] = useState("");
   const [disk_usage, setDiskUsage] = useState("");
@@ -20,8 +19,8 @@ const Home = () => {
   const [disk_write, setDiskWrite] = useState("");
   const [cores_info, setCores_info] = useState("");
   const [threads_info, setThreads_info] = useState("");
-  const [vram_info, setVram_info] = useState("");
-  const [hyperThreadingStatus, setHyperThreadingStatus] = useState("Loading...");
+  //const [vram_info, setVram_info] = useState("");
+  //const [hyperThreadingStatus, setHyperThreadingStatus] = useState("Loading...");
   const [disk_info, setDisk_info] = useState(""); // New state for disk info
   const [drive_path, setDrive_path] = useState(""); // New state for disk info
   const [adapter_type, setAdapter_type] = useState(""); // New state for adapter type
@@ -59,11 +58,11 @@ const Home = () => {
       try {
         const response = await axios.get(`${BACKEND_URL}/api/pc_info`);
         if (response.status === 200) {
-          setCpu_info(response.data.cpu || "Cpu");
+          //setCpu_info(response.data.cpu || "Cpu");
           setCores_info(response.data.cores || "cores");
           setThreads_info(response.data.threads || "threads");
           setGpu_info(response.data.gpu || "Gpu");
-          setVram_info(response.data.vram || "0 MB");
+          //setVram_info(response.data.vram || "0 MB");
           setDisk_info(response.data.disk_info || "Disk info");
           setDrive_path(response.data.drive_path || "Drive Path");   
         }
@@ -136,15 +135,6 @@ const Home = () => {
       return `${speed.toFixed(1)} MB/s`;
     }
   };
-  useEffect(() => {
-    if (cores_info && threads_info) {
-      setHyperThreadingStatus(
-        cores_info === threads_info
-          ? "Hyper-Threading is Disabled"
-          : "Hyper-Threading is Enabled"
-      );
-    }
-  }, [cores_info, threads_info]);
 
   useEffect(() => {
     const animationSpeed = 1;

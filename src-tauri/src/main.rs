@@ -4,9 +4,10 @@ use std::time::Duration;
 use sysinfo::{CpuExt, System, SystemExt};
 use tauri::async_runtime::Mutex as AsyncMutex;
 use tauri::{AppHandle, Manager, WindowEvent};
+use tauri_plugin_notification::NotificationExt;
+
 mod tray_icon;
-use tauri::generate_handler;
-use tauri_plugin_notification::NotificationExt; // Import the correct trait
+mod commands;
 
 // Shared state to store CPU usage percentage
 #[derive(Clone)]
@@ -47,7 +48,10 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
         .manage(app_state)
-        .invoke_handler(tauri::generate_handler![get_cpu_usage])
+        .invoke_handler(tauri::generate_handler![
+            commands::open_url, // Register the open_url command
+            get_cpu_usage // Register the get_cpu_usage command
+        ])
         .setup(|app| {
             tray_icon::setup_tray(app.handle())?;
 
@@ -59,7 +63,7 @@ fn main() {
                     api.prevent_close();
                     let _ = tray_icon::minimize_to_tray((*app_handle).clone());
 
-                    // Correctly send notification using the plugin's builder
+                    // Send notification using the plugin's builder
                     (*app_handle).notification()
                         .builder()
                         .title("Elite PC Optimizer")

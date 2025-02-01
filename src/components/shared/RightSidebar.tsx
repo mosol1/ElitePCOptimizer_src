@@ -3,8 +3,9 @@ import React, { useState, useEffect } from "react";
 import { AreaChart, Area, XAxis, YAxis, ResponsiveContainer } from "recharts";
 import axios from "axios";
 import { invoke } from '@tauri-apps/api/core';  
-import { ChartColumn, Star, Pen, CalendarIcon, Send, Key, Zap, ChevronRight, ArrowLeft, X, Trash2 } from "lucide-react";
+import { ChartColumn, Star, Pen, CalendarIcon, Send, Key, Zap, ChevronRight, ArrowLeft, X, Trash2, Lock, Check, HelpCircle, LoaderCircleIcon } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import Loader from "@/components/shared/Loader";
 
 import {
   Dialog,
@@ -26,6 +27,33 @@ import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { toast } from "sonner"
 
+
+const StatusBarSkeleton = () => {
+  return (
+    <div className="w-full h-40 bg-secondary p-4 rounded-lg shadow-lg border-secondary-border border-[1px] flex flex-col justify-between">
+      {/* Top Section: Key Icon, Status Heading, and Active Status */}
+      <div className="flex justify-between items-center">
+        {/* Key Icon and Status Heading */}
+        <div className="flex items-center gap-4">
+          {/* Key Icon Skeleton */}
+          <div className="w-10 h-10 rounded-lg bg-[#1b191d] animate-pulse"></div>
+
+          {/* Status Heading Skeleton */}
+          <div className="w-20 h-6 bg-[#1b191d] animate-pulse rounded-lg"></div>
+        </div>
+
+        {/* Active Status Skeleton */}
+        <div className="w-24 h-8 bg-[#1b191d] animate-pulse rounded-lg"></div>
+      </div>
+
+      {/* Bottom Section: Skeleton for Activate Button or License Key Info */}
+      <div className="flex items-end">
+        <div className="w-full h-12 bg-[#1b191d] animate-pulse rounded-lg"></div>
+      </div>
+    </div>
+  );
+};
+
 const RightSidebar = () => {
   const BACKEND_URL = "http://127.0.0.1:9383";
   const [profileImg, setProfileImg] = useState("");
@@ -41,12 +69,39 @@ const RightSidebar = () => {
   const [cpu_usage, setCpuUsage] = useState(0);
   const [cpu_freq, setCpu_freq] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [iskeyLoading, setIskeyLoading] = useState(false); // State for loading
+  const [licenseKey, setLicenseKey] = useState(""); // State for license key input
+  const [isActivated, setIsActivated] = useState(false); // State for activation status
+
   const [message, setMessage] = useState("");
   const [rating, setRating] = useState(0);
   const [hover, setHover] = useState(0);
   const [open, setOpen] = useState(false); 
   const [isOpen, setIsOpen] = useState(false); //drawer
 
+  const openInBrowser = async (url: string) => {
+    try {
+        console.log('Opening URL:', url);  
+        await invoke('open_url', { url });  
+    } catch (err) {
+        console.error('Error opening URL:', err);  
+    }
+};
+
+  const handleActivate = () => {
+    if (!licenseKey.trim()) {
+      toast.error("Please enter a valid license key.");
+      return;
+    }
+
+    // Simulate activation process
+    setIsLoading(true);
+    setTimeout(() => {
+      setIskeyLoading(false);
+      setIsActivated(true);
+      toast.success("License activated successfully!");
+    }, 2000); // Simulate 2-second activation process
+  };
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -347,7 +402,7 @@ const RightSidebar = () => {
         <DialogContent className="sm:max-w-[425px] shad-dialog">
           <DialogHeader>
             <div className="flex items-center space-x-2">
-              <Send />
+              <Send className="text-purple-500"/>
               <DialogTitle>Send a Review</DialogTitle>
             </div>
             <DialogDescription className="text-secondary-text">
@@ -388,7 +443,7 @@ const RightSidebar = () => {
           <DialogFooter>
             <Button
               type="button"
-              className="shad-button_primary"
+              className="shad-button_accent"
               onClick={handleSubmit}
             >
               Send
@@ -522,196 +577,298 @@ const RightSidebar = () => {
           </AreaChart>
         </ResponsiveContainer>
       </div>
+    {/* Status Bar */}
+    {isPremium === null ? (
+      // Show skeleton loader while loading
+      <StatusBarSkeleton />
+    ) : (
+      // Show actual content once loaded
+      <div className="w-full h-40 bg-secondary p-4 rounded-lg shadow-lg border-secondary-border border-[1px] flex flex-col justify-between">
+        {/* Top Section: Key Icon, Status Heading, and Active Status */}
+        <div className="flex justify-between items-center">
+          {/* Key Icon and Status Heading */}
+          <div className="flex items-center gap-4">
+            {/* Key Icon Container */}
+            <div className="flex items-center justify-center w-10 h-10 rounded-lg shadow-2xl bg-dark-1 border-[#1f1f1f] border-[1px]">
+              <Key
+                className="text-white" // Ensure the icon is visible
+                fill="transparent" // Ensure fill is transparent
+                strokeWidth="1.8" // Adjust stroke width as needed
+              />
+            </div>
 
-{/* Bottom Section */}
-<div className="w-full h-40 bg-secondary p-4 rounded-lg shadow-lg border-secondary-border border-[1px] flex flex-col justify-between">
-  {/* Top Section: Key Icon, Status Heading, and Active Status */}
-  <div className="flex justify-between items-center">
-    {/* Key Icon and Status Heading */}
-    <div className="flex items-center gap-4">
-      {/* Key Icon Container */}
-      <div className="flex items-center justify-center w-10 h-10 rounded-lg shadow-2xl bg-dark-1 border-[#1f1f1f] border-[1px]">
-        <Key
-          className="text-white" // Ensure the icon is visible
-          fill="transparent" // Ensure fill is transparent
-          strokeWidth="1.8" // Adjust stroke width as needed
-        />
-      </div>
+            {/* Status Heading */}
+            <h2 className="text-white text-lg font-semibold">Status</h2>
+          </div>
 
-      {/* Status Heading */}
-      <h2 className="text-white text-lg font-semibold">Status</h2>
-    </div>
-
-    {/* Active Status Container */}
-    <div className="flex items-center bg-dark-1 justify-center px-2 border-[#1f1f1f] border-[1px] text-xs rounded-lg h-8 w-20">
-      <Zap className="h-4 w-4 text-[#29D56F]" strokeWidth="2.5" /> {/* Icon on the left */}
-      <span className="ml-1 text-secondary-text font-semibold">Active</span> {/* Text on the right */}
-    </div>
-  </div>
-
-  {/* Bottom Section: Interactive License Key Info Link */}
-  <div className="flex items-end">
-    <div className="flex items-center bg-dark-1 justify-between px-4 border-[#1f1f1f] border-[1px] rounded-lg h-12 w-full shadow-lg cursor-pointer hover:bg-dark-2 transition-colors">
-      {/* Blurred License Key */}
-      <span className="font-semibold text-lg text-white blur-[3px]">ELITE-C94I2YH*****</span>
-
-      {/* Link to License Key Info Page */}
-        <>
-        {/* Button to open drawer */}
-        <div
-          className="flex items-center gap-1 cursor-pointer"
-          onClick={() => setIsOpen(true)}
-        >
-          <span className="text-[10px] text-blue-400 font-semibold">View Details</span>
-          <ChevronRight className="h-4 w-4 text-blue-400" />
+          {/* Active Status Container */}
+          <div className="flex items-center bg-dark-1 justify-center px-2 border-[#1f1f1f] border-[1px] text-xs rounded-lg h-8 w-24">
+            {isPremium === "Premium" ? (
+              <>
+                <svg
+                  className="h-5 w-5 text-orange-500"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="3"
+                    d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
+                </svg>
+                <span className="ml-1 text-orange-500 font-semibold text-[10px]">Not Active</span>
+              </>
+            ) : (
+              <>
+                <Zap className="h-4 w-4 text-[#29D56F]" strokeWidth="2.5" />
+                <span className="ml-1 text-secondary-text font-semibold">Active</span>
+              </>
+            )}
+          </div>
         </div>
 
-        {/* Drawer */}
-        <AnimatePresence>
-          {isOpen && (
-            <>
-              {/* Background Overlay */}
-              <motion.div
-                className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.3 }}
-              />
+        {/* Bottom Section: Activate Button or License Key Info */}
+        <div className="flex items-end">
+          {isPremium === "Premium" ? (
+            // Activate Button for Free Users
+            <Dialog>
+              <DialogTrigger asChild>
+                <button
+                  className="relative text-white font-semibold text-xs px-4 py-2 rounded-xl h-10 mt-6 transition w-full flex items-center justify-center hover:scale-105  
+                  border-[#08070C] border-[4px] shadow-[0_0_0_2px_#3E4949] text-md
+                  bg-[linear-gradient(to_right,_#000000_0%,_#1A1A1F_150%)] hover:bg-[linear-gradient(to_right,_#000000_0%,_#1F1F25_150%)]"
+                >
+                  <Lock className="h-4 w-4 mr-2" strokeWidth={2.5} />
+                  Activate license
+                </button>
+              </DialogTrigger>
 
-              {/* Drawer Panel */}
-              <motion.div
-                id="drawer-content"
-                className="fixed top-0 right-0 w-96 h-full bg-primary text-white rounded-md shadow-lg z-50 p-6"
-                initial={{ x: "100%" }}
-                animate={{ x: 0 }}
-                exit={{ x: "100%" }}
-                transition={{ type: "spring", stiffness: 200, damping: 25 }}
-                drag="x"
-                dragConstraints={{ left: 0, right: 0 }}
-                dragElastic={0.3}
-                onDragEnd={(_, info) => {
-                  if (info.offset.x > 100) setIsOpen(false);
-                }}
-              >
-                {/* Header */}
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-2">
-                    <ArrowLeft
-                      className="h-5 w-5 text-white/60 cursor-pointer"
-                      onClick={() => setIsOpen(false)}
-                    />
-                    <h2 className="text-lg font-semibold">License Details</h2>
-                  </div>
-                  <X
-                    className="h-5 w-5 text-gray-400 hover:text-white cursor-pointer"
-                    onClick={() => setIsOpen(false)}
+              <DialogContent className="sm:max-w-[425px] shad-dialog">
+                <DialogHeader>
+                  <DialogTitle className="text-white flex items-center gap-2">
+                    <Key className="h-5 w-5 text-purple-500" strokeWidth={2} />
+                    Activate License
+                  </DialogTitle>
+                  <DialogDescription className="text-gray-400">
+                    Enter your license key to unlock premium features.
+                  </DialogDescription>
+                </DialogHeader>
+
+                {/* License Key Input */}
+                <div className="mt-4">
+                  <label htmlFor="licenseKey" className="text-sm text-gray-400">
+                    License Key
+                  </label>
+                  <input
+                    id="licenseKey"
+                    type="text"
+                    value={licenseKey}
+                    onChange={(e) => setLicenseKey(e.target.value)}
+                    className="w-full mt-2 px-4 py-2 bg-[#1A1A1F] border border-[#252525] rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    placeholder="Paste your license key here"
+                    disabled={iskeyLoading || isActivated}
                   />
                 </div>
 
-                {/* Status */}
-                <div className="flex items-center justify-between mt-4  text-sm space-x-2">
-                <div className="flex items-center space-x-1">
-                <span className="text-gray-400">Status:</span>
-                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                  <span className="text-sm font-semibold text-gray-300">Active</span>
-                </div>
-                  <span className="text-gray-400">Expiry: nan</span>
-                  <span className="text-gray-400">Limit: ထ</span>
-
-                </div>
-
-                {/* License Key */}
-                <div className="mt-6 bg-secondary p-3 rounded-lg">
-                  <p className="text-sm text-gray-400">License Key</p>
-                  <div className="flex items-center justify-between mt-1">
-                    <span className="text-sm font-mono text-gray-200">
-                      ELITE-EXCLUSIVE-BADA81E-D3E64CE2
-                    </span>
-                    <button className="px-3 py-1 text-sm bg-accent hover:bg-gray-600 rounded-md">
-                      Regenerate
-                    </button>
+                {/* Help Text */}
+                <div
+                  className="flex items-center gap-1 cursor-pointer"
+                  onClick={() => openInBrowser("https://discord.gg/elitetweaks")}
+                >
+                  <div className="mt-2 flex items-center gap-2  text-blue-400 text-[11px]">
+                    <HelpCircle className="h-4 w-4" strokeWidth={2} />
+                    <span>Need help?</span>
                   </div>
                 </div>
 
-                {/* Activations */}
-                <div className="mt-6 bg-secondary p-3 rounded-lg">
-                  <p className="text-sm text-gray-400">Activations (2)</p>
-                  <div className="mt-2 space-y-2">
-                    {/* Activation Item */}
-                    <div className="flex justify-between items-center bg-[#19181d] p-2 rounded-lg">
-                      <div>
-                        <span className="text-sm font-semibold">Max's PC</span>
-                        <p className="text-xs text-gray-400">Activated on 27 Sep, 22:51</p>
-                      </div>
-                      <Trash2 className="h-4 w-4 text-gray-400 hover:text-red-500 cursor-pointer" />
-                    </div>
+                {/* Activation Button */}
+                <DialogFooter className="mt-4">
+                  <button
+                    onClick={handleActivate}
+                    disabled={iskeyLoading || isActivated}
+                    className="shad-button_accent w-full flex items-center justify-center px-4 py-2 text-white font-semibold rounded-lg"
+                  >
+                    {isLoading ? (
+                      <>
+                        <Loader />
+                        Checking...
+                      </>
+                    ) : isActivated ? (
+                      <>
+                        <Check className="h-4 w-4 mr-2" />
+                        Activated
+                      </>
+                    ) : (
+                      "Activate"
+                    )}
+                  </button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          ) : (
+            // License Key Info for Premium Users
+            <div className="flex items-center bg-dark-1 justify-between px-4 border-[#1f1f1f] border-[1px] rounded-lg h-12 w-full shadow-lg cursor-pointer hover:bg-dark-2 transition-colors">
+              {/* Blurred License Key */}
+              <span className="font-semibold text-lg text-white blur-[3px]">ELITE-C94I2YH*****</span>
 
-                    <div className="flex justify-between items-center bg-[#19181d] p-2 rounded-lg">
-                      <div>
-                        <span className="text-sm font-semibold">Peterbot's PC</span>
-                        <p className="text-xs text-gray-400">Activated on 29 Sep, 09:52</p>
-                      </div>
-                      <Trash2 className="h-4 w-4 text-gray-400 hover:text-red-500 cursor-pointer" />
-                    </div>
-                  </div>
-                </div>
+              {/* Link to License Key Info Page */}
+              <div
+                className="flex items-center gap-1 cursor-pointer"
+                onClick={() => setIsOpen(true)}
+              >
+                <span className="text-[10px] text-blue-400 font-semibold">View Details</span>
+                <ChevronRight className="h-4 w-4 text-blue-400" />
+              </div>
 
-                {/* Customer */}
-                <div className="mt-6 bg-secondary p-3 rounded-lg">
-                  <p className="text-sm text-gray-400">Customer</p>
-                  <div className="flex items-center mt-2 space-x-3">
-                    <img
-                      src="https://cdn.discordapp.com/avatars/1227997492629737577/74dde5ccdfd60af1a8f7698d74f35234.png?size=1024"
-                      alt="Avatar"
-                      className="w-10 h-10 rounded-full"
+              {/* Drawer */}
+              <AnimatePresence>
+                {isOpen && (
+                  <>
+                    {/* Background Overlay */}
+                    <motion.div
+                      className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.3 }}
                     />
-                    <div>
-                      <span className="text-sm font-semibold">PRDGY_Aceツグ</span>
-                      <p className="text-xs text-gray-400">Atlanta, United States</p>
-                    </div>
-                  </div>
-                </div>
 
-                {/* Product */}
-                <div className="mt-6 bg-secondary p-3 rounded-lg">
-                  <p className="text-sm text-gray-400">Product</p>
-                  <div className="flex items-center mt-2 space-x-3">
-                    <img
-                      src="../assets/icons/exclusive.png"
-                      alt="Product Logo"
-                      className="w-14 h-14 rounded-xs"
-                    />
-                    <div>
-                      <span className="text-sm font-semibold">Elite PC Optimizer - Exclusive Plan</span>
-                      <p className="text-xs text-gray-400">Unlimited License</p>
-                    </div>
-                  </div>
-                </div>
+                    {/* Drawer Panel */}
+                    <motion.div
+                      id="drawer-content"
+                      className="fixed top-0 right-0 w-96 h-full bg-primary text-white rounded-md shadow-lg z-50 p-6"
+                      initial={{ x: "100%" }}
+                      animate={{ x: 0 }}
+                      exit={{ x: "100%" }}
+                      transition={{ type: "spring", stiffness: 200, damping: 25 }}
+                      drag="x"
+                      dragConstraints={{ left: 0, right: 0 }}
+                      dragElastic={0.3}
+                      onDragEnd={(_, info) => {
+                        if (info.offset.x > 100) setIsOpen(false);
+                      }}
+                    >
+                      {/* Header */}
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center space-x-2">
+                          <ArrowLeft
+                            className="h-5 w-5 text-white/60 cursor-pointer"
+                            onClick={() => setIsOpen(false)}
+                          />
+                          <h2 className="text-lg font-semibold">License Details</h2>
+                        </div>
+                        <X
+                          className="h-5 w-5 text-gray-400 hover:text-white cursor-pointer"
+                          onClick={() => setIsOpen(false)}
+                        />
+                      </div>
 
-                {/* Log */}
-                <div className="mt-6 bg-secondary p-3 rounded-lg">
-                  <p className="text-sm text-gray-400">Log</p>
-                  <div className="mt-2 space-y-2">
-                    <p className="text-xs text-gray-400">
-                      ✅ Max's PC activated on 29 Sep, 09:52
-                    </p>
-                    <p className="text-xs text-gray-400">
-                      ❌ Peterbot's PC deactivated on 19 Sep, 09:58
-                    </p>
-                    <p className="text-xs text-gray-400">
-                      ✅ Max's PC activated on 27 Sep, 22:51
-                    </p>
-                  </div>
-                </div>
-              </motion.div>
-            </>
+                      {/* Status */}
+                      <div className="flex items-center justify-between mt-4 text-sm space-x-2">
+                        <div className="flex items-center space-x-1">
+                          <span className="text-gray-400">Status:</span>
+                          <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                          <span className="text-sm font-semibold text-gray-300">Active</span>
+                        </div>
+                        <span className="text-gray-400">Expiry: nan</span>
+                        <span className="text-gray-400">Limit: ထ</span>
+                      </div>
+
+                      {/* License Key */}
+                      <div className="mt-6 bg-secondary p-3 rounded-lg">
+                        <p className="text-sm text-gray-400">License Key</p>
+                        <div className="flex items-center justify-between mt-1">
+                          <span className="text-sm font-mono text-gray-200">
+                            ELITE-EXCLUSIVE-BADA81E-D3E64CE2
+                          </span>
+                          <button className="px-3 py-1 text-sm bg-accent hover:bg-gray-600 rounded-md">
+                            Regenerate
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Activations */}
+                      <div className="mt-6 bg-secondary p-3 rounded-lg">
+                        <p className="text-sm text-gray-400">Activations (2)</p>
+                        <div className="mt-2 space-y-2">
+                          {/* Activation Item */}
+                          <div className="flex justify-between items-center bg-[#19181d] p-2 rounded-lg">
+                            <div>
+                              <span className="text-sm font-semibold">Max's PC</span>
+                              <p className="text-xs text-gray-400">Activated on 27 Sep, 22:51</p>
+                            </div>
+                            <Trash2 className="h-4 w-4 text-gray-400 hover:text-red-500 cursor-pointer" />
+                          </div>
+
+                          <div className="flex justify-between items-center bg-[#19181d] p-2 rounded-lg">
+                            <div>
+                              <span className="text-sm font-semibold">Peterbot's PC</span>
+                              <p className="text-xs text-gray-400">Activated on 29 Sep, 09:52</p>
+                            </div>
+                            <Trash2 className="h-4 w-4 text-gray-400 hover:text-red-500 cursor-pointer" />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Customer */}
+                      <div className="mt-6 bg-secondary p-3 rounded-lg">
+                        <p className="text-sm text-gray-400">Customer</p>
+                        <div className="flex items-center mt-2 space-x-3">
+                          <img
+                            src="https://cdn.discordapp.com/avatars/1227997492629737577/74dde5ccdfd60af1a8f7698d74f35234.png?size=1024"
+                            alt="Avatar"
+                            className="w-10 h-10 rounded-full"
+                          />
+                          <div>
+                            <span className="text-sm font-semibold">PRDGY_Aceツグ</span>
+                            <p className="text-xs text-gray-400">Atlanta, United States</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Product */}
+                      <div className="mt-6 bg-secondary p-3 rounded-lg">
+                        <p className="text-sm text-gray-400">Product</p>
+                        <div className="flex items-center mt-2 space-x-3">
+                          <img
+                            src="../assets/icons/exclusive.png"
+                            alt="Product Logo"
+                            className="w-14 h-14 rounded-xs"
+                          />
+                          <div>
+                            <span className="text-sm font-semibold">Elite PC Optimizer - Exclusive Plan</span>
+                            <p className="text-xs text-gray-400">Unlimited License</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Log */}
+                      <div className="mt-6 bg-secondary p-3 rounded-lg">
+                        <p className="text-sm text-gray-400">Log</p>
+                        <div className="mt-2 space-y-2">
+                          <p className="text-xs text-gray-400">
+                            ✅ Max's PC activated on 29 Sep, 09:52
+                          </p>
+                          <p className="text-xs text-gray-400">
+                            ❌ Peterbot's PC deactivated on 19 Sep, 09:58
+                          </p>
+                          <p className="text-xs text-gray-400">
+                            ✅ Max's PC activated on 27 Sep, 22:51
+                          </p>
+                        </div>
+                      </div>
+                    </motion.div>
+                  </>
+                )}
+              </AnimatePresence>
+            </div>
           )}
-        </AnimatePresence>
-      </>
-    </div>
-  </div>
-</div>
+        </div>
+      </div>
+    )}
     </nav>
   );
   

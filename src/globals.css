@@ -342,13 +342,17 @@
   .shad-button_discord {
     @apply h-12 bg-discord px-5 text-off-white font-bold flex gap-2 !important;
   }
+  
+  .shad-button_accent {
+    @apply bg-[linear-gradient(to_right,_#6D28D9_0%,_#8B5CF6_100%)] hover:bg-[linear-gradient(to_right,_#7C3AED_0%,_#9F7AEA_100%)] transition-all disabled:opacity-50 disabled:cursor-not-allowed !important;
+  }
 
   .shad-button_ghost {
     @apply flex gap-4 items-center justify-start hover:bg-transparent hover:text-white !important;
   }
 
   .shad-dialog {
-    @apply bg-[#09090B] border-[1px] border-[#27272A] !important;
+    @apply bg-[#121116] border-[#1F1F25] rounded-lg shadow-lg !important;
   }
 }
 /*
