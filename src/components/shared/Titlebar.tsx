@@ -24,7 +24,7 @@ const Titlebar: React.FC<TitlebarProps> = ({ className }) => {
   };
 
   const closeWindow = async () => {
-    await appWindow?.hide(); // Hide the window instead of closing
+    await appWindow?.close();
   };
 
   return (
