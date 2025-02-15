@@ -1,5 +1,3 @@
-import { Toaster } from "sonner"
-
 import AuthLayout from './_auth/AuthLayout';
 import SigninForm from './_auth/forms/SigninForm';
 import SignupForm from './_auth/forms/SignupForm';
@@ -17,6 +15,7 @@ import Tweaks from "./_root/pages/Tweaks";
 import TweaksLayout from "./_root/TweaksLayout";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import "@radix-ui/themes/styles.css";
+import { Toaster } from "@/components/ui/toaster"
 
 const App = () => {
   const location = useLocation();
@@ -112,7 +111,7 @@ const App = () => {
         </AnimatePresence>
 
         {/* Global Toaster component */}
-        <Toaster position="bottom-right" className="bg-[#09090B] border-[1px] border-[#27272A]" />
+        <Toaster />
       </main>
     </ScrollArea>
   );

@@ -1,0 +1,13 @@
+C:\Users\Solar\Desktop\elite-optimizer\Backend\systeminfo\GPUUsageReal\GPUUsageReal\bin\Release\net8.0\GPUUsageReal.deps.json
+C:\Users\Solar\Desktop\elite-optimizer\Backend\systeminfo\GPUUsageReal\GPUUsageReal\bin\Release\net8.0\GPUUsageReal.dll
+C:\Users\Solar\Desktop\elite-optimizer\Backend\systeminfo\GPUUsageReal\GPUUsageReal\bin\Release\net8.0\GPUUsageReal.pdb
+C:\Users\Solar\Desktop\elite-optimizer\Backend\systeminfo\GPUUsageReal\GPUUsageReal\obj\Release\net8.0\GPUUsageReal.csproj.AssemblyReference.cache
+C:\Users\Solar\Desktop\elite-optimizer\Backend\systeminfo\GPUUsageReal\GPUUsageReal\obj\Release\net8.0\GPUUsageReal.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Solar\Desktop\elite-optimizer\Backend\systeminfo\GPUUsageReal\GPUUsageReal\obj\Release\net8.0\GPUUsageReal.AssemblyInfoInputs.cache
+C:\Users\Solar\Desktop\elite-optimizer\Backend\systeminfo\GPUUsageReal\GPUUsageReal\obj\Release\net8.0\GPUUsageReal.AssemblyInfo.cs
+C:\Users\Solar\Desktop\elite-optimizer\Backend\systeminfo\GPUUsageReal\GPUUsageReal\obj\Release\net8.0\GPUUsageReal.csproj.CoreCompileInputs.cache
+C:\Users\Solar\Desktop\elite-optimizer\Backend\systeminfo\GPUUsageReal\GPUUsageReal\obj\Release\net8.0\GPUUsageReal.sourcelink.json
+C:\Users\Solar\Desktop\elite-optimizer\Backend\systeminfo\GPUUsageReal\GPUUsageReal\obj\Release\net8.0\GPUUsageReal.dll
+C:\Users\Solar\Desktop\elite-optimizer\Backend\systeminfo\GPUUsageReal\GPUUsageReal\obj\Release\net8.0\refint\GPUUsageReal.dll
+C:\Users\Solar\Desktop\elite-optimizer\Backend\systeminfo\GPUUsageReal\GPUUsageReal\obj\Release\net8.0\GPUUsageReal.pdb
+C:\Users\Solar\Desktop\elite-optimizer\Backend\systeminfo\GPUUsageReal\GPUUsageReal\obj\Release\net8.0\ref\GPUUsageReal.dll

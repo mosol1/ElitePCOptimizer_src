@@ -1,0 +1,374 @@
+[
+    {
+        "value_name": "EnableFSE",
+        "premium": false,
+        "title": "Enable FSE",
+        "description": "FSE makes your frames render directly which results with lower Input Delay",
+        "Category": ["Performance", "Free"],
+        "tags": ["Popular"]
+    },
+    {
+        "value_name": "Superfetch",
+        "premium": false,
+        "title": "Disable Superfetch",
+        "description": "Lowers RAM usage by disabling the preloading of applications before windows boots up.",
+        "Category": ["Performance", "Free"],
+        "tags": ["SSD"]
+    },
+    {
+        "value_name": "IRQ",
+        "premium": true,
+        "title": "Set IRQ's Priorites",
+        "description": "This sets the right interrupt priority control values for your Gpu, Ehci, and System Timers.",
+        "Category": ["Latency", "Premium"],
+        "tags": ["Popular"]
+    },
+    {
+        "value_name": "PowerThrottling",
+        "premium": false,
+        "title": "Disable PowerThrottling",
+        "description": "Sets the application to high priority for better performance.",
+        "Category": ["Performance", "Processor", "Free"],
+        "warning": true,
+        "warning_dsc": "Higher Power Consumption",
+        "tags": ["Power"]
+    },
+    {
+        "value_name": "DriverSearching",
+        "premium": false,
+        "title": "Disable DriverSearching",
+        "description": "Stops windows from auto installing drivers Faster boot time & better pc responsiveness",
+        "Category": ["Performance", "Free"],
+        "tags": ["General"]
+    },
+    {
+        "value_name": "StorPortIdle",
+        "premium": true,
+        "title": "Disable StorPortIdle",
+        "description": "Disables powersaving in storage devices, improves performance & reduces latency",
+        "Category": ["Latency", "Premium"],
+        "tags": ["Advanced"]
+    },
+    {
+        "value_name": "MSI",
+        "premium": true,
+        "title": "Enable MSI Mode",
+        "description": "Enabling MSI allows efficient interrupts control, reducing CPU overhead",
+        "Category": ["Performance", "Premium"],
+        "tags": ["Advanced"]
+    },
+    {
+        "value_name": "GameBooster",
+        "premium": false,
+        "title": "Game Booster",
+        "description": "Prioritizes Game Processes & sets windows in a state best for gaming.",
+        "Category": ["Performance", "Free"],
+        "tags": ["Effective"]
+    },
+    {
+        "value_name": "IOEfficiency",
+        "premium": true,
+        "title": "I/O Efficiency",
+        "description": "I/O prioritization ensuring processes get right amount of system resources.",
+        "Category": ["Performance", "Premium"],
+        "tags": ["I/O"]
+    },
+    {
+        "value_name": "ThreadPriority",
+        "premium": true,
+        "title": "Thread Priorities",
+        "description": "This allocated or CPU time to higher-priority threads, improving your PC's responsivenes.",
+        "Category": ["Performance", "Premium"],
+        "tags": ["processthreadsapi.h"]
+    },
+    {
+        "value_name": "DisablePNPDevices",
+        "premium": false,
+        "title": "Disable PNP Devices",
+        "description": "Disables Useless devices in DeviceManager",
+        "Category": ["Performance", "Latency", "Free"],
+        "warning": true,
+        "warning_dsc": "Feature Breaking",
+        "tags": ["Experimental"]
+    },
+    {
+        "value_name": "WindowsSettings",
+        "premium": false,
+        "title": "General Windows Settings",
+        "description": "Optimizes Windows Setting for Maximum Performance",
+        "Category": ["Performance", "Free"],
+        "tags": ["General"]
+    },
+    {
+        "value_name": "DisableAutologgers",
+        "premium": false,
+        "title": "Disable Autologgers",
+        "description": "Reducing the overhead from I/O operations, CPU usage, memory consumption, latency",
+        "Category": ["Performance", "Free"],
+        "tags": ["General"]
+    },
+    {
+        "value_name": "ResourceSetsPolicy",
+        "premium": true,
+        "title": "ResourceSets Policy",
+        "description": "Alocates & Prioritizes Resources like CPU, Memory, I/O to Foreground apps / Background tasks",
+        "Category": ["Performance", "Premium"],
+        "tags": ["I/O"]
+    },
+    {
+        "value_name": "LimitBackgroundThreads",
+        "premium": false,
+        "title": "Limit Background Threads",
+        "description": "Limits the amount of Threads background processes use & Memory Usage",
+        "Category": ["Performance", "Free"],
+        "tags": ["Memory"]
+    },
+    {
+        "value_name": "DisableStorageIdle",
+        "premium": true,
+        "title": "Disables Storage Idle States",
+        "description": "Allows Windows to auto spin-down the storage media after a period of disk R/W inactivity.",
+        "Category": ["Performance", "Latency", "Premium"],
+        "tags": ["IPM"]
+    },
+    {
+        "value_name": "DisableMitigations",
+        "premium": false,
+        "title": "Disables Mitigations",
+        "description": "Disabling Mitigations like DEP, SEHOP, and ASLR can boost app performance but increase security risks.",
+        "Category": ["Performance", "Free"],
+        "tags": ["Security"]
+    },
+    {
+        "value_name": "DisableCoreIsolation",
+        "premium": false,
+        "title": "Disable Core Isolation",
+        "description": "Disables Memory Integrity",
+        "Category": ["Performance", "Free"],
+        "tags": ["Memory"]
+    },
+    {
+        "value_name": "DisableDmaRemapping",
+        "premium": false,
+        "title": "Disable DmaRemapping",
+        "description": "Disables DmaRemapping on all Compartible Drivers",
+        "Category": ["Performance", "Free"],
+        "tags": ["Memory"]
+    },
+    {
+        "value_name": "Bcdedit",
+        "premium": false,
+        "title": "Bcdedit Settings",
+        "description": "Sets Best Performance & latency Bcdedit config Settings",
+        "Category": ["Performance", "Latency", "Free"],
+        "tags": ["Popular"]
+    },
+    {
+        "value_name": "VisualEffects",
+        "premium": false,
+        "title": "Disable VisualEffects",
+        "description": "Sets the Visual Effects settings to performance Mode",
+        "Category": ["Performance", "Free"],
+        "tags": ["Appearance"]
+    },
+    {
+        "value_name": "ThreadQuantum",
+        "premium": false,
+        "title": "ThreadQuantum",
+        "description": "Adjusts the processor scheduling to prioritize foreground applications",
+        "Category": ["Performance", "Free"],
+        "tags": ["Scheduling"]
+    },
+    {
+        "value_name": "LargePages",
+        "premium": true,
+        "title": "System LargePages",
+        "description": "It reduces a little overhead in the RAM management routines (uses less RAM) and reduces PageFaults by a lot.",
+        "Category": ["Performance", "Premium"],
+        "tags": ["Memory"]
+    },
+    {
+        "value_name": "KernelTweaks",
+        "premium": true,
+        "title": "Kernel Tweaks",
+        "description": "Reduces Latency and increases performance",
+        "Category": ["Performance", "Latency", "Premium"],
+        "tags": ["ntoskrnl.sys"]
+    },
+    {
+        "value_name": "IOWorker",
+        "premium": true,
+        "title": "I/O Worker",
+        "description": "Tweaks I/O Worker & reduces PC Input Delay",
+        "Category": ["Latency", "Premium"],
+        "tags": ["I/O"]
+    },
+    {
+        "value_name": "WorkerThreads",
+        "premium": true,
+        "title": "Worker Threads",
+        "description": "Increases the number of critical worker threads created for a specified work queue. Critical worker threads process time-critical work items and have their stack present in physical memory at all times. An insufficient number of threads will reduce the rate at which time-critical work items are serviced; a value that is too high will consume system resources unnecessarily.",
+        "Category": ["Performance", "Latency", "Premium"],
+        "tags": ["Thread Queue"]
+    },
+    {
+        "value_name": "ProcessCycle",
+        "premium": false,
+        "title": "Process Cycles & Overhead",
+        "description": "Reduces the amount of Pagefaults by setting system processes that use cycles to low priority. This will reduce the amount of time the CPU is busy & load put on the cpu at a time.",
+        "Category": ["Performance", "Latency", "Free"],
+        "tags": ["CPU"]
+    },
+    {
+        "value_name": "Appearance",
+        "premium": false,
+        "title": "Appearance Mode",
+        "description": "Changes Windows Appearance for better performance",
+        "Category": ["Performance", "Free"],
+        "tags": ["General"]
+    },
+    {
+        "value_name": "Telementry",
+        "premium": false,
+        "title": "Disable Telementry",
+        "description": "Disables datacollection & Error reporting for performance",
+        "Category": ["Performance", "Free"],
+        "tags": ["Common"]
+    },
+    {
+        "value_name": "PNPPowersavings",
+        "premium": true,
+        "title": "Disable PNPPowersavings",
+        "description": "Disables Powersaving features on all Plug & Play Devices, to make it run at full performance",
+        "Category": ["Performance", "Premium"],
+        "tags": ["PNP"]
+    },
+    {
+        "value_name": "WriteCacheBuffer",
+        "premium": true,
+        "title": "Disable WriteCacheBuffer",
+        "description": "Disables Powersaving features on all Plug & Play Devices, to make it run at full performance",
+        "Category": ["Performance", "Premium"],
+        "tags": ["Memory"]
+    },
+    {
+        "value_name": "DisableHDDParking",
+        "premium": true,
+        "title": "Disable HDD Parking/APM",
+        "description": "Increases drive performance by removing power-saving delays",
+        "Category": ["Performance", "Premium"],
+        "tags": ["Memory"]
+    },
+    {
+        "value_name": "DeviceHighPriority",
+        "premium": true,
+        "title": "High Device Priority",
+        "description": "Prioritizes Important Plug n Play drivers to run at full performance",
+        "Category": ["Performance", "Premium"],
+        "tags": ["PNP"]
+    },
+    {
+        "value_name": "OptimizeDrives",
+        "premium": true,
+        "title": "Optimizes Drives",
+        "description": "Optimizes disk/memory usage, Read & Write Speed & storage performance.",
+        "Category": ["Performance", "Latency", "Premium"],
+        "tags": ["SSD/HDD/NVME"]
+    },
+    {
+        "value_name": "EnableHAGS",
+        "premium": false,
+        "title": "Enable HAGS",
+        "description": "Turns on Hardware Accelerated GPU Scheduling",
+        "Category": ["Performance", "Free"],
+        "tags": ["Common"]
+    },
+    {
+        "value_name": "DisableActivityModerators",
+        "premium": true,
+        "title": "Disable Actvity Mod",
+        "description": "Stops the BAM & DAM drivers from monitoring Foreground / Background Activities for better performance",
+        "Category": ["Performance", "Premium"],
+        "tags": ["Experimental"]
+    },
+    {
+        "value_name": "ACPISleep",
+        "premium": false,
+        "title": "Disable ACPI Sleep",
+        "description": "Disables ACPI Idlestates, Prevents PC from going on StandBy.",
+        "Category": ["Performance", "Processor", "Free"],
+        "tags": ["Common"]
+    },
+    {
+        "value_name": "Keyboard/Mouse",
+        "premium": false,
+        "title": "Keyboard/Mouse Settings",
+        "description": "Configure hidden Keyboard & Mouse Input Delay Settings",
+        "Category": ["Performance", "Free"],
+        "tags": ["General"]
+    },
+    {
+        "value_name": "WorkerFactoryThreadIdleTimeout",
+        "premium": true,
+        "title": "WorkerThread Idle",
+        "description": "Optimizes Worker Thread idle Timeout",
+        "Category": ["Performance", "Premium"],
+        "tags": ["I/O"]
+    },
+    {
+        "value_name": "Directx",
+        "premium": false,
+        "title": "Directx Optimization",
+        "description": "Optimizes Directx settings for better performance",
+        "Category": ["Performance", "GPU", "Latency", "Free"],
+        "tags": ["GPU"]
+    },
+    {
+        "value_name": "LargePageDrivers",
+        "premium": true,
+        "title": "Set LargePageDrivers",
+        "description": "Largepagedrivers allows Drivers to allocate, largerblocks of Ram at once, improving boot speed",
+        "Category": ["Performance", "Latency", "Premium"],
+        "tags": ["Memory"]
+    },
+    {
+        "value_name": "CompactOS",
+        "premium": false,
+        "title": "Enable CompactOS",
+        "description": "CompactOS uses windows internal commands to Compress the Windows files and returns around 50% of the space",
+        "Category": ["Performance", "Free"],
+        "tags": ["Compression"]
+    },
+    {
+        "value_name": "TimeStampInterval",
+        "premium": false,
+        "title": "Disable TimeStamp",
+        "description": "Reduces amount of logging/data collection Disables HardDisk-Intervall-Writing",
+        "Category": ["Performance", "Free"],
+        "tags": ["Telementry"]
+    },
+    {
+        "value_name": "MenuShowDelay",
+        "premium": false,
+        "title": "Menu Show Delay",
+        "description": "Improving the responsiveness and speed of the user interface and Menus",
+        "Category": ["Performance", "Free"],
+        "tags": ["Desktop"]
+    },
+    {
+        "value_name": "MemoryCompression",
+        "premium": false,
+        "title": "Disable MemoryCompression",
+        "description": "Disables the memory compression feature",
+        "Category": ["Performance", "Free"],
+        "tags": ["Memory"]
+    },
+    {
+        "value_name": "PageCombining",
+        "premium": false,
+        "title": "Disable PageCombining",
+        "description": "Disabling Windows attempt to save as much RAM as possible",
+        "Category": ["Performance", "Free"],
+        "tags": ["Memory"]
+    }
+]

@@ -1,0 +1,16 @@
+[package]
+name = "EliteDB"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+actix-web = "4"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+mongodb = { version = "2.6", features = ["tokio-runtime"] }
+hex = "0.4"
+tokio = { version = "1", features = ["full"] }
+zeroize = "1.8.1"
+zeroize_alloc = "0.1.2"
+winapi = { version = "0.3", features = ["memoryapi", "processthreadsapi", "handleapi", "debugapi"] }
+base64 = "0.21"

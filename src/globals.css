@@ -13,6 +13,7 @@
   }
 
 }
+
 /* For WebKit browsers (Chrome, Safari, Edge) */
 .custom-scrollbar::-webkit-scrollbar {
   width: 8px; /* Width of the scrollbar */

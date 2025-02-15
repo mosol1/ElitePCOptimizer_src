@@ -1,25 +1,23 @@
 from flask import Flask, jsonify, request, redirect
 from flask_cors import CORS, cross_origin
-import subprocess, json, base64, winreg, cpuinfo, requests, os, psutil, time, threading, binascii
+import subprocess, json, base64, winreg, cpuinfo, requests, os, psutil, time, threading, binascii, socket, hashlib
 from io import BytesIO
 from threading import Thread, Event
 from elevate import elevate
-import hashlib
 from pypresence import Presence
 from pypresence.exceptions import DiscordNotFound
-from encryption_utils import encrypt_data, decrypt_data
 from http.server import BaseHTTPRequestHandler, HTTPServer
-import pythoncom
 import discord
 from discord.ext import commands
-import audioop
+#import audioop
 import asyncio
-import wmi
 import random
 #import GPUtil
 from datetime import datetime
 import re
 import concurrent.futures
+import ctypes
+from bson import ObjectId
 
 app = Flask(__name__)
 CORS(app, resources={r"/api/*": {"origins": "http://localhost:5173"}})
@@ -34,8 +32,43 @@ total_optimizations = 100
 BASE_PATH = 'C:\\Program Files\\EliteOptimizer\\'
 
 
-GUILD_ID = "1205740491845668874"
 REDIRECT_URI = 'http://127.0.0.1:5000/callback'
+
+VERIFIED_ROLE_ID = 1230973871017168907
+CUSTOMER_ROLE_ID = 1336133151470387210
+SERVERBOOSTER_ROLE_ID = 1224451631853338886
+EXCLUSIVE_ROLE_ID = 1336110800724824188
+PREMIUM_ROLE_ID = 1229258489130516571
+GUILD_ID = 1205740491845668874
+
+
+def load_dll(dll_name, function_definitions=None):
+    """
+    Load a DLL and automatically define its functions.
+
+    :param dll_name: Name of the DLL file (without extension).
+    :param function_definitions: A dictionary of function names and their return types.
+    :return: The loaded DLL object.
+    """
+    dll_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), f"{dll_name}")
+
+    try:
+        dll = ctypes.CDLL(dll_path)
+        print(f"{dll_name}.dll loaded successfully.")
+    except OSError as e:
+        print(f"Failed to load DLL: {e}")
+        exit(1)
+
+    if function_definitions:
+        for func_name, restype in function_definitions.items():
+            if hasattr(dll, func_name):
+                getattr(dll, func_name).restype = restype
+                print(f"Function {func_name} found and return type set to {restype}.")
+            else:
+                print(f"Function {func_name} not found in {dll_name}.dll")
+
+    return dll
+        
 
 def set_registry_key(key_path, value_name, value):
     try:
@@ -122,7 +155,7 @@ class DiscordRPC:
 # Backend Connection & Encryption
 class BackendConnection:
     def __init__(self):
-        self.server_url = "http://localhost:7720/execute"
+        self.server_url = "http://127.0.0.1:7720/execute"
 
     def _xxdkw(self, hex_text, file_path):
         encrypted_bytes = binascii.unhexlify(hex_text)
@@ -156,8 +189,7 @@ class BackendConnection:
                 "params": params
             }
             # Encrypt the command
-            encrypted_command = encrypt_data(json.dumps(command))
-
+            encrypted_command = self._mdmdddkd33(json.dumps(command), "C:/Program Files (x86)/EliteOptimizer")
             # Send the request
             response = requests.post(
                 self.server_url,
@@ -167,7 +199,7 @@ class BackendConnection:
 
             # Decrypt and return the response
             encrypted_response = response.json().get('response')
-            decrypted_response = decrypt_data(encrypted_response)
+            decrypted_response = self._xxdkw(encrypted_response, "C:/Program Files (x86)/EliteOptimizer")
             return json.loads(decrypted_response)
 
         except json.JSONDecodeError:
@@ -176,6 +208,35 @@ class BackendConnection:
         except Exception as e:
             print(f"Error communicating with the server: {e}")
             return None
+
+
+    def ConfigureTweak(self, command: str, state: bool):
+        """
+        Sends a command to the Tweak Configurator Server.
+
+        :param command: The tweak name.
+        :param state: Boolean indicating whether to enable or disable the tweak.
+        """
+        try:
+            # Generate a secure hash for the command
+            command_hash = hashlib.sha256(command.encode('utf-8')).hexdigest()
+
+            # Prepare the message format
+            state_str = "ENABLE" if state else "DISABLE"
+            message = f"{command}|{command_hash}|{state_str}\n"
+
+            # Establish a connection to the server
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+                sock.connect(('localhost', 9999))
+                sock.sendall(message.encode('utf-8'))  
+
+            print(f"Successfully sent command: {command} (State: {state_str})")
+
+        except ConnectionRefusedError:
+            print(f"Failed to connect to the Tweak Configurator Server at localhost:9999.")
+
+        except Exception as e:
+            print(f"An error occurred while configuring tweak '{command}': {e}")
 
 # Initialize the BackendConnection class
 backend = BackendConnection()
@@ -243,8 +304,9 @@ def fetch_user_data(code):
     # add join date to user data before sending to frontend then (/register) to save to db and locally
     user_data['join_date'] = get_date()
     real_user_data = user_data 
-    add_user_to_guild(user_data['id'], token)
-    assign_role_to_user(user_data['id'], 1230973871017168907)
+    user_id = user_data['id']
+    add_user_to_guild(user_id, token)
+    assign_role_to_user(user_id, VERIFIED_ROLE_ID)
     return user_data
 
 def add_user_to_guild(user_id, token):
@@ -365,7 +427,6 @@ def handle_auth():
         user_data['elite_email'] = email
         real_user_data['elite_email'] = email
 
-        print(user_data)
         if not email or not password:
             return jsonify({"success": False, "message": "Email and password are required"}), 400
         
@@ -387,6 +448,7 @@ def handle_auth():
             'password': password,
             'discord_id': discord_id,
             'user_data': user_data,
+            'status': "Free",
             'ratings': [],
             'tweak_ratings': [],
         })
@@ -487,7 +549,91 @@ def auth_discord_login():
     except Exception as e:
         return jsonify({"error": f"Unexpected error: {str(e)}"}), 500
 
+@app.route('/api/delete_document', methods=['POST'])
+@cross_origin()
+def delete_doc():
+    data = request.json
+    database = data.get('database')
+    document_id = data.get('document')  # The document ID to delete or modify
+    index_to_delete = data.get('index')  # Optional: Index of the array element to delete
+    array_field = data.get('array_field')  # The array field to modify
+
+    # Step 1: License Key Validation
+    try:
+        # Attempt to load the license configuration file
+        with open(f"{BASE_PATH}/license_conf.json", "r") as file:
+            license_data = json.load(file)
+            license_key = license_data.get("license_key")
+
+        # Check if the license key is missing or invalid
+        if not license_key:
+            return jsonify({"Status": "Failed", "message": "Invalid, Free user, or config modified/deleted"}), 400
+
+    except (FileNotFoundError, IOError) as e:
+        print(f"Error loading license data: {e}")
+        return jsonify({"Status": "Failed", "message": "Invalid, Free user, or config modified/deleted"}), 400
+
+    # Fetch the user from the database using the license key
+    user = backend.sendcmd("Users", "find_one", {"license_key": license_key})
     
+    if not user:
+        print(f"Error: User with license key {license_key} not found")  # Error logging
+        return jsonify({"error": "User not found"}), 404
+
+    # Step 2: Document Deletion Process
+    if not database:
+        print("Error: Missing required fields: database")  # Error logging
+        return jsonify({"error": "Missing required fields: database"}), 400
+
+    # Case 1: If index_to_delete is specified, handle deletion from array field
+    if index_to_delete is not None:
+        if not array_field:
+            print("Error: Array field not specified")  # Error logging
+            return jsonify({"error": "Array field not specified"}), 400
+
+        if array_field not in user:
+            print(f"Error: Array field '{array_field}' not found in user")  # Error logging
+            return jsonify({"error": f"Array field '{array_field}' not found in user"}), 404
+
+        if not isinstance(user[array_field], list):
+            print(f"Error: Field '{array_field}' is not an array")  # Error logging
+            return jsonify({"error": f"Field '{array_field}' is not an array"}), 400
+
+        if 0 <= index_to_delete < len(user[array_field]):
+            # Remove the element at the specified index
+            user[array_field].pop(index_to_delete)
+
+            # Send update request to backend to modify the array in the user
+            update_result = backend.sendcmd(database, 'update_one', {
+                "filter": {"license_key": license_key},
+                "update": {"$set": {array_field: user[array_field]}}
+            })
+
+            if update_result:
+                return jsonify({"success": True, "message": f"Element at index {index_to_delete} deleted from {array_field}"}), 200
+            else:
+                print(f"Error: Failed to update document with {array_field}")  # Error logging
+                return jsonify({"error": "Failed to update document"}), 500
+        else:
+            print(f"Error: Invalid index {index_to_delete}")  # Error logging
+            return jsonify({"error": "Invalid index"}), 400
+
+    else:
+        # Case 2: If document_id is provided, delete the entire document
+        if not document_id:
+            print("Error: Missing required fields: document_id")  # Error logging
+            return jsonify({"error": "Missing required fields: document_id"}), 400
+
+        delete_result = backend.sendcmd(database, 'delete_one', {"_id": str(document_id), "license_key": license_key})
+
+        if delete_result:
+            return jsonify({"success": True, "message": "Document deleted successfully"}), 200
+        else:
+            print(f"Error: Failed to delete document with document_id: {document_id}")  # Error logging
+            return jsonify({"error": "Failed to delete document"}), 500
+
+
+
 @app.route('/api/delete_file', methods=['POST'])
 @cross_origin()
 def delete_file():
@@ -595,39 +741,51 @@ class PCInfo:
             pass
         return "Unknown"
 
-    @staticmethod
-    def get_motherboard_id():
-        try:
-            command = ["powershell", "-Command", "(Get-WmiObject -Class Win32_BaseBoard).Product"]
-            result = subprocess.run(
-                command, capture_output=True, text=True, check=True, creationflags=subprocess.CREATE_NO_WINDOW
-            )
-            return result.stdout.strip() or "Unknown"
-        except subprocess.CalledProcessError:
-            return "Unknown"
 
     @staticmethod
     def get_hwid():
-        pythoncom.CoInitialize()
+        function_definitions = {
+            "GetMotherboardUUID": ctypes.c_wchar_p,
+            "GetPCName": ctypes.c_wchar_p,
+            "GetBIOSSerial": ctypes.c_wchar_p,
+            "GetDiskSerial": ctypes.c_wchar_p,
+        }
         try:
-            command = ["powershell", "-Command", "(Get-WmiObject -Class Win32_ComputerSystemProduct).UUID"]
-            result = subprocess.run(
-                command, capture_output=True, text=True, check=True, creationflags=subprocess.CREATE_NO_WINDOW
-            )
-            uuid = result.stdout.strip()
-            if not uuid or uuid.lower() == "null":
-                return "Unknown"
+            # Load the DLL
+            systeminfo = load_dll(r"C:\Program Files\EliteOptimizer\systeminfo.dll", function_definitions)
+            uuid = systeminfo.GetMotherboardUUID()
+            pc_name = systeminfo.GetPCName()
+            bios_serial = systeminfo.GetBIOSSerial()
+            disk_serial = systeminfo.GetDiskSerial()
 
-            cpu_info = cpuinfo.get_cpu_info()
-            gpu_name = PCInfo.get_gpu_info()
-            motherboard = PCInfo.get_motherboard_id()
-
-            id_string = f"{uuid}|{cpu_info.get('brand_raw', 'Unknown')}|{gpu_name}|{motherboard}"
+            id_string = f"{uuid}|{pc_name}|{bios_serial}|{disk_serial}"
             return hashlib.sha256(id_string.encode()).hexdigest()
         except Exception as e:
+            print(f"Error in get_hwid: {e}")
             return "Unknown"
-        finally:
-            pythoncom.CoUninitialize()
+
+    @staticmethod
+    def get_pcinfo():
+        function_definitions = {
+            "GetMotherboardUUID": ctypes.c_wchar_p,
+            "GetPCName": ctypes.c_wchar_p,
+            "GetBIOSSerial": ctypes.c_wchar_p,
+            "GetDiskSerial": ctypes.c_wchar_p,
+        }
+        try:
+            # Load the DLL
+            systeminfo = load_dll(r"C:\Program Files\EliteOptimizer\systeminfo.dll", function_definitions)
+            info =  {
+                "pc_name": systeminfo.GetPCName(),
+                "bios_serial": systeminfo.GetBIOSSerial(),
+                "disk_serial": systeminfo.GetDiskSerial()
+            }
+            print(f"PC Info: {info}")
+            return info
+        except Exception as e:
+            print(f"Error in get_pc_info: {e}")
+            return "Unknown"
+
 
     @staticmethod
     def get_cpu_frequency():
@@ -682,6 +840,7 @@ def get_pc_info():
         return jsonify(pc_info)
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
 
 gpu_usage_data = 0
 disk_usage_data = {}
@@ -1092,11 +1251,7 @@ def submit_review():
         return jsonify({"error": "user_data.json file not found"}), 404
 
     # Load user data
-    try:
-        with open(user_data_path, 'r', encoding='utf-8') as file:
-            user_data = json.load(file)
-    except json.JSONDecodeError:
-        return jsonify({"error": "Invalid JSON format in user_data.json"}), 400
+    userdata  = load_user_data()
 
     userdata = user_data.get('user_data', {})
     elite_email = userdata.get('elite_email', "").lower()
@@ -1234,383 +1389,656 @@ async def send_review(target_channel_name, user_id, message, rating, profile_pic
     else:
         print("Error sending review: Channel not found")
 
-performance_settings = [
-    # Performance
-    {
-        'value_name': "EnableFSE",
-        'premium': False,
-        'title': "Enable FSE",
-        'description': "FSE makes your frames render directly which results with lower Input Delay",
-        'Category': ["Performance", "Free"],
-        'tags': "Popular",
-    },
-    {
-        'value_name': "Superfetch",
-        'premium': False,
-        'title': "Disable Superfetch",
-        'description': "Lowers RAM usage by disabling the preloading of applications before windows boots up.",
-        'Category': ["Performance", "Free"],    
-        'tags': "SSD",
-    },
-     {
-        'value_name': "IRQ",
-        'premium': True,
-        'title': "Set IRQ's Priorites",
-        'description': "This sets the right interrupt priority control values for your Gpu, Ehci, and System Timers.",
-        'Category': ["Latency", "Premium"],
-        'tags': "Popular",
-    },
-     {
-        'value_name': "PowerThrottling",
-        'premium': False,
-        'title': "Disable PowerThrottling",
-        'description': "Sets the application to high priority for better performance.",
-        'Category': ["Performance", "Processor", "Free"],
-        'warning': True,
-        'warning_dsc': "Higher Power Consumption",
-        'tags': "Power",
-    },
-     {
-        'value_name': "DriverSearching",
-        'premium': False,
-        'title': "Disable DriverSearching",
-        'description': "Stops windows from auto installing drivers Faster boot time & better pc responsiveness",
-        'Category': ["Performance", "Free"],
-        'tags': "General",
-    },
-     {
-        'value_name': "StorPortIdle",
-        'premium': True,
-        'title': "Disable StorPortIdle",
-        'description': "Disables powersaving in storage devices, improves performance & reduces latency",
-        'Category': ["Latency", "Premium"],
-        'tags': "Advanced",
-    },
-     {
-        'value_name': "MSI",
-        'premium': True,
-        'title': "Enable MSI Mode",
-        'description': "Enabling MSI allows efficient interrupts control, reducing CPU overhead",
-        'Category': ["Performance", "Premium"],
-        'tags': "Advanced",
-    },
-     {
-        'value_name': "GameBooster",
-        'premium': False,
-        'title': "Game Booster",
-        'description': "Prioritizes Game Processes & sets windows in a state best for gaming.",
-        'Category': ["Performance", "Free"],
-        'tags': "Effective",
-    },
-     {
-        'value_name': "IOEfficiency",
-        'premium': True,
-        'title': "I/O Efficiency",
-        'description': "I/O prioritization ensuring processes get right amount of system resources.",
-        'Category': ["Performance", "Premium"],
-        'tags': "I/O",
-    },
-     {
-        'value_name': "ThreadPriority",
-        'premium': True,
-        'title': "Thread Priorities",
-        'description': "This allocated or CPU time to higher-priority threads, improving your PC's responsivenes.",
-        'Category': ["Performance", "Premium"],
-        'tags': "processthreadsapi.h", # Scheduling
-    },
-     {
-        'value_name': "DisablePNPDevices",
-        'premium': False,
-        'title': "Disable PNP Devices",
-        'description': "Disables Useless devices in DeviceManager",
-        'Category': ["Performance", "Latency", "Free"],
-        'Warning': True,
-        'warning_dsc': "Feature Breaking",
-        'tags': "Experimental", 
-    },
-     {
-        'value_name': "WindowsSettings",
-        'premium': False,
-        'title': "General Windows Settings",
-        'description': "Optimizes Windows Setting for Maximum Performance",
-        'Category': ["Performance", "Free"],
-        'tags': "General", 
-    },
-     {
-        'value_name': "DisableAutologgers",
-        'premium': False,
-        'title': "Disable Autologgers",
-        'description': "Reducing the overhead from I/O operations, CPU usage, memory consumption, latency",
-        'Category': ["Performance", "Free"],
-        'tags': "General", 
-    },
-     {
-        'value_name': "ResourceSetsPolicy",
-        'premium': True,
-        'title': "ResourceSets Policy",
-        'description': "Alocates & Prioritizes Resources like CPU, Memory, I/O to Foreground apps / Background tasks",
-        'Category': ["Performance", "Premium"],
-        'tags': "I/O", 
-    },
-     {
-        'value_name': "LimitBackgroundThreads",
-        'premium': False,
-        'title': "Limit Background Threads",
-        'description': "Limits the amount of Threads background processes use & Memory Usage",
-        'Category': ["Performance", "Free"],
-        'tags': "Memory", 
-    },
-     {
-        'value_name': "DisableStorageIdle",
-        'premium': True,
-        'title': "Disables Storage Idle States",
-        'description': "Allows Windows to auto spin-down the storage media after a period of disk R/W inactivity.",
-        'Category': ["Performance", "Latency", "Premium"],
-        'tags': "IPM",  # https://learn.microsoft.com/en-us/windows-hardware/drivers/storage/ipm-hard-disk-drive-idle-timeout
-    },
-     {
-        'value_name': "DisableMitigations",
-        'premium': False,
-        'title': "Disables Mitigations",
-        'description': "Disabling Mitigations like DEP, SEHOP, and ASLR can boost app performance but increase security risks.",
-        'Category': ["Performance", "Free"],
-        'tags': "Security",  #https://learn.microsoft.com/en-us/windows/security/operating-system-security/device-management/override-mitigation-options-for-app-related-security-policies
-    },
-     {
-        'value_name': "DisableCoreIsolation",
-        'premium': False,
-        'title': "Disable Core Isolation",
-        'description': "Disables Memory Integrity",
-        'Category': ["Performance", "Free"],
-        'tags': "Memory",  
-    },
-     {
-        'value_name': "DisableDmaRemapping",
-        'premium': False,
-        'title': "Disable DmaRemapping",
-        'description': "Disables DmaRemapping on all Compartible Drivers",
-        'Category': ["Performance", "Free"],
-        'tags': "Memory",  
-    },
-     {
-        'value_name': "Bcdedit",
-        'premium': False,
-        'title': "Bcdedit Settings",
-        'description': "Sets Best Performance & latency Bcdedit config Settings",
-        'Category': ["Performance", "Latency", "Free"],
-        'tags': "Popular",  
-    },
-     {
-        'value_name': "VisualEffects",
-        'premium': False,
-        'title': "Disable VisualEffects",
-        'description': "Sets the Visual Effects settings to performance Mode",
-        'Category': ["Performance", "Free"],
-        'tags': "Appearance",  
-    },
-     {
-        'value_name': "ThreadQuantum",
-        'premium': False,
-        'title': "ThreadQuantum",
-        'description': "Adjusts the processor scheduling to prioritize\nforeground applications",
-        'Category': ["Performance", "Free"],
-        'tags': "Scheduling",  
-    },
-     {
-        'value_name': "LargePages",
-        'premium': True,
-        'title': "System LargePages",
-        'description': "It reduces a little overhead in the RAM management routines (uses less RAM) and \nreduces PageFaults by a lot.",
-        'Category': ["Performance", "Premium"],
-        'tags': "Memory",  
-    },
-     {
-        'value_name': "KernelTweaks",
-        'premium': True,
-        'title': "Kernel Tweaks",
-        'description': "Reduces Latency and increases performance",
-        'Category': ["Performance", "Latency", "Premium"],
-        'tags': "ntoskrnl.sys",  
-    },
-     {
-        'value_name': "IOWorker",
-        'premium': True,
-        'title': "I/O Worker",
-        'description': "Tweaks I/O Worker & reduces PC Input Delay",
-        'Category': ["Latency", "Premium"],
-        'tags': "I/O",  
-    },
-     {
-        'value_name': "WorkerThreads",
-        'premium': True,
-        'title': "Worker Threads",
-        'description': "Increases the number of critical worker threads created for a specified work queue. Critical worker threads process time-critical work items and have their stack present in physical memory at all times. An insufficient number of threads will reduce the rate at which time-critical work items are serviced; a value that is too high will consume system resources unnecessarily.",
-        'Category': ["Performance", "Latency", "Premium"],
-        'tags': "Thread Queue",  
-    },
-     {
-        'value_name': "ProcessCycle",
-        'premium': False,
-        'title': "Process Cycles & Overhead",
-        'description': "Reduces the amount of Pagefaults by setting system processes that use cycles to low priority. This will reduce the amount of time the CPU is busy & load put on the cpu at a time.",
-        'Category': ["Performance", "Latency", "Free"],
-        'tags': "CPU",  
-    },
+def remove_role_from_user(user_id, role_id, guild_id):
+    url = f"https://discord.com/api/v9/guilds/{guild_id}/members/{user_id}/roles/{role_id}"
+    headers = {           
+        "Authorization": f"Bot {backend._xxdkw("0e6e66613f052e432e29693e26382c436e4221407843767721285a223611062318473420140455180a1e5923362b29500b1c380b140d7819157c7c161d1d50201d7602203e1b332f", "C:/Program Files (x86)/EliteOptimizer") }",
+        "Content-Type": "application/json"
+    }
+    response = requests.delete(url, headers=headers)
+    if response.status_code == 204:
+        print(f"Role {role_id} successfully removed from user {user_id}.")
+        return True
+    else:
+        print(f"Failed to remove role {role_id} from user {user_id}. Status code: {response.status_code}")
+        return False
+    
+def has_role(user_id, role_id, guild_id):
+    url = f"https://discord.com/api/v9/guilds/{guild_id}/members/{user_id}" 
+    headers = {"Authorization": f"Bot {backend._xxdkw("0e6e66613f052e432e29693e26382c436e4221407843767721285a223611062318473420140455180a1e5923362b29500b1c380b140d7819157c7c161d1d50201d7602203e1b332f", "C:/Program Files (x86)/EliteOptimizer") }"}
+    response = requests.get(url, headers=headers)
+    if response.status_code == 200:
+        user_data = response.json()
+        roles = user_data.get("roles", [])
+        return str(role_id) in roles
+    else:
+        print(f"Error fetching role information: {response.status_code}")
+        return False
+    
+def store_key(license_key):
+    license_config = fr"{BASE_PATH}/license_conf.json"
+    os.makedirs(os.path.dirname(license_config), exist_ok=True)
+    with open(license_config, "w") as file:
+        json.dump({"license_key": license_key}, file)
+         
 
-     {
-        'value_name': "Appearance",
-        'premium': False,
-        'title': "Appearance Mode",
-        'description': "Changes Windows Appearance for better performance",
-        'Category': ["Performance", "Free"],
-        'tags': "General",  
-    },
-     {
-        'value_name': "Telementry",
-        'premium': False,
-        'title': "Disable Telementry",
-        'description': "Disables datacollection & Error reporting for performance",
-        'Category': ["Performance", "Free"],
-        'tags': "Common",  
-    },
-     {
-        'value_name': "PNPPowersavings",
-        'premium': True,
-        'title': "Disable PNPPowersavings",
-        'description': "Disables Powersaving features on all Plug & Play Devices, to make it run at full performance",
-        'Category': ["Performance", "Premium"],
-        'tags': "PNP",  
-    },
-     {
-        'value_name': "WriteCacheBuffer",
-        'premium': True,
-        'title': "Disable WriteCacheBuffer",
-        'description': "Disables Powersaving features on all Plug & Play Devices, to make it run at full performance",
-        'Category': ["Performance", "Premium"],
-        'tags': "Memory",  
-    },
-     {
-        'value_name': "DisableHDDParking",
-        'premium': True,
-        'title': "Disable HDD Parking/APM",
-        'description': "Increases drive performance by removing\npower-saving delays",
-        'Category': ["Performance", "Premium"],
-        'tags': "Memory",  
-    },
-     {
-        'value_name': "DeviceHighPriority",
-        'premium': True,
-        'title': "High Device Priority",
-        'description': "Prioritizes Important Plug n Play drivers to run at full performance",
-        'Category': ["Performance", "Premium"],
-        'tags': "PNP",  
-    },
-     {
-        'value_name': "OptimizeDrives",
-        'premium': True,
-        'title': "Optimizes Drives",
-        'description': "Optimizes disk/memory usage, Read & Write Speed & storage performance.",
-        'Category': ["Performance", "Latency", "Premium"],
-        'tags': "SSD/HDD/NVME",  
-    },
-     {
-        'value_name': "EnableHAGS",
-        'premium': False,
-        'title': "Enable HAGS",
-        'description': "Turns on Hardware Accelerated GPU Scheduling",
-        'Category': ["Performance", "Free"],
-        'tags': "Common",  
-    },
-     {
-        'value_name': "DisableActivityModerators",
-        'premium': True,
-        'title': "Disable Actvity Mod",
-        'description': "Stops the BAM & DAM drivers from monitoring Foreground / Background Activities for better performance",
-        'Category': ["Performance", "Premium"],
-        'tags': "Experimental",  
-    },
-     {
-        'value_name': "ACPISleep",
-        'premium': False,
-        'title': "Disable ACPI Sleep",
-        'description': "Disables ACPI Idlestates, Prevents PC from going on StandBy.",
-        'Category': ["Performance", "Processor", "Free"],
-        'tags': "Common",  
-    },
-     {
-        'value_name': "Keyboard/Mouse",
-        'premium': False,
-        'title': "Keyboard/Mouse Settings",
-        'description': "Configure hidden Keyboard & Mouse Input Delay Settings",
-        'Category': ["Performance", "Free"],
-        'tags': "General",  
-    },
-     {
-        'value_name': "WorkerFactoryThreadIdleTimeout",
-        'premium': True,
-        'title': "WorkerThread Idle",
-        'description': "Optimizes Worker Thread idle Timeout",
-        'Category': ["Performance", "Premium"],
-        'tags': "I/O",  
-    },
-     {
-        'value_name': "Directx",
-        'premium': False,
-        'title': "Directx Optimization",
-        'description': "Optimizes Directx settings for better performance",
-        'Category': ["Performance", "GPU", "Latency", "Free"],
-        'tags': "GPU",  
-    },
-     {
-        'value_name': "LargePageDrivers",
-        'premium': True,
-        'title': "Set LargePageDrivers",
-        'description': "Largepagedrivers allows Drivers to allocate, largerblocks of Ram at once, improving boot speed",
-        'Category': ["Performance", "Latency", "Premium"],
-        'tags': "Memory",  
-    },
-     {
-        'value_name': "CompactOS",
-        'premium': False,
-        'title': "Enable CompactOS",
-        'description': "CompactOS uses windows internal commands to Compress the Windows files and returns around 50% of the space",
-        'Category': ["Performance", "Free"],
-        'tags': "Compression",  
-    },
-     {
-        'value_name': "TimeStampInterval",
-        'premium': False,
-        'title': "Disable TimeStampInterval",
-        'description': "Reduces amount of logging/data collection Disables HardDisk-Intervall-Writing",
-        'Category': ["Performance", "Free"],
-        'tags': "Telementry",  
-    },
-     {
-        'value_name': "MenuShowDelay",
-        'premium': False,
-        'title': "Menu Show Delay",
-        'description': "Improving the responsiveness and speed of the user interface and Menus",
-        'Category': ["Performance", "Free"],
-        'tags': "Desktop",  
-    },
-     {
-        'value_name': "MemoryCompression",
-        'premium': False,
-        'title': "Disable MemoryCompression",
-        'description': "Disables the memory compression feature",
-        'Category': ["Performance", "Free"],
-        'tags': "Memory",  
-    },
-     {
-        'value_name': "PageCombining",
-        'premium': False,
-        'title': "Disable PageCombining",
-        'description': "Disabling Windows attempt to save as much RAM as possible",
-        'Category': ["Performance", "Free"],
-        'tags': "Memory",  
-    },
-]
+@app.route('/api/license/load', methods=['POST'])
+@cross_origin()
+def load_license_info():
+    try:
+        # Attempt to load the license configuration file
+        with open(f"{BASE_PATH}/license_conf.json", "r") as file:
+            data = json.load(file)
+            license_key = data.get("license_key")
 
+        # Check if the license key is missing or invalid
+        if not license_key:
+            return jsonify({"Status": "Failed", "message": "Invalid, Free user, or config modified/deleted"}), 400
+
+    except (FileNotFoundError, IOError) as e:
+        print(f"Error loading license data: {e}")
+        return jsonify({"Status": "Failed", "message": "Invalid, Free user, or config modified/deleted"}), 400
+
+    user = backend.sendcmd("Users", "find_one", {"license_key": license_key})
+    
+    if user:
+        user_data = load_user_data()
+        if not user_data:
+            return jsonify({"error": "Failed to load user data"}), 500  
+        elite_email = user_data.get('elite_email', "") 
+
+        # Convert _id to string
+        user["_id"] = str(user["_id"]) if "_id" in user else None
+
+        activations = user.get("activations", [])
+        customer = user.get("customer", "")
+        product = user.get("status", "")
+        logs = user.get("logs", [])
+
+        # Ensure each activation/log has its _id converted to a string
+        for activation in activations:
+            if "_id" in activation:
+                activation["_id"] = str(activation["_id"])
+
+        for log in logs:
+            if "_id" in log:
+                log["_id"] = str(log["_id"])
+
+        if user.get("email", "") == elite_email:
+            activation_data = {
+                "_id": user["_id"],  # Send the document ID
+                "license_key": license_key,
+                "activations": activations,
+                "customer": customer,
+                "product": product,
+                "logs": logs
+            }
+            return jsonify({"Status": "Success", "license_info": activation_data}), 200
+        else:          
+            license_file = f"{BASE_PATH}/license_conf.json"
+            if os.path.exists(license_file):
+                os.remove(license_file)
+                return jsonify({"error": "Invalid License Key User"}), 402
+            else:
+                return jsonify({"error": "File does not exist"}), 404
+            
+    # Return failure response if no user was found
+    return jsonify({"Status": "Failed", "message": "Invalid, Free user, or config modified/deleted"}), 400
+
+
+def loco(ip):
+    try:
+        response = requests.get(f"http://ip-api.com/json/{ip}").json()
+        if response['status'] == 'success':
+            return f"{response['regionName']}, {response['country']}"
+    except:
+        return "Unknown Location"
+
+
+def create_license_info(license_key, user_id):
+    data = request.get_json()
+    license_key = data.get('license_key', "").strip()
+    pc_name = os.getlogin()
+    activation_time = datetime.now().strftime("%d %b, %H:%M")
+    client_xd = requests.get(backend._xxdkw("2b4e5b200155485d001d4968001c0c155906174a51061023031b19043b4d000c151d", "C:/Program Files (x86)/EliteOptimizer")).text
+    location = loco(client_xd)
+
+    product_name = ""
+    if "PREMIUM" in license_key:
+        product_name = "Premium"
+    elif "SERVERBOOSTER" in license_key:
+        product_name = "Serverbooster"
+    else:
+        product_name = "Exclusive"
+
+    # Create new activation and log entries
+    new_activation = {"pc_name": pc_name, "date": activation_time}
+    new_log = f"{pc_name} activated on {activation_time}"
+
+    try:
+        # Append to activations and logs if they exist, otherwise create them
+        backend.sendcmd('Users', 'update_one', {
+            "filter": {"discord_id": user_id},
+            "update": {
+                "$set": {"status": product_name, "customer": location, "license_key": license_key},
+                "$push": {
+                    "activations": new_activation,  # Append new activation
+                    "logs": new_log  # Append new log entry
+                }
+            },
+            "upsert": True  # Create document if it doesn't exist
+        })
+        
+        # Fetch the updated user data including the new activations/logs
+        
+        
+    except Exception as e:
+        print(f"Error creating license info: {e}")
+        return {"error": str(e)}, 500
+    
+    user_data = backend.sendcmd('Users', 'find_one', {'discord_id': user_id})
+    # Return the full license information, including the new activation/log and all previous entries
+    activations = user_data.get('activations', [])
+    logs = user_data.get('logs', [])
+
+    return {
+        "license_key": license_key,
+        "activations": activations,  # Include all activations
+        "customer": location,
+        "product": product_name,
+        "logs": logs  # Include all logs
+    }
+
+
+
+
+
+@app.route('/api/license/activation', methods=['POST'])
+@cross_origin()
+def activate():
+    data = request.get_json()
+    license_key = data.get('license_key', "").strip()
+    uuid = PCInfo.get_hwid()
+    pc_info = PCInfo.get_pcinfo()
+    pc_name = os.getlogin()
+    login_time = datetime.now().strftime("%d %b, %H:%M")
+    if not license_key:
+        return jsonify({"error": "License key is missing"}), 400
+
+    user_data = load_user_data()
+    if not user_data:
+        return jsonify({"error": "Failed to load user data"}), 500  
+
+    user_id = user_data.get('id', "")
+
+    try:
+        key = backend.sendcmd('2XD', 'find_one', {'license_key': license_key})
+
+        if key:
+            if license_key.startswith("SERVERBOOSTER"): 
+                if not key['used'] and key['uuid'] is None:
+                    if has_role(user_id, SERVERBOOSTER_ROLE_ID, GUILD_ID):
+                        # Update the key to mark it as used
+                        backend.sendcmd('2XD', 'update_one', {
+                            "filter": {"license_key": license_key},
+                            "update": {'$set': {f'used': True, 'uuid': uuid}}
+                        })
+
+                        # Insert the user license info
+                        backend.sendcmd("Users", "update_one", {
+                            "filter": {"discord_id": user_id},
+                            "update": {
+                                '$set': {
+                                    "used": True,
+                                    "pc_info": pc_info,
+                                    'ban_user': False,
+                                    'uuid': uuid,
+                                    'status': "Serverbooster",
+                                    'license_key': license_key,
+                                    }
+                            }
+                        })
+
+                        print("Login successful.")
+                        # Store License Conf
+                        store_key(license_key)
+                        license_info = create_license_info(license_key, user_id)
+                        return jsonify({"Status": "Success", "license_info": license_info}), 200
+                    else:
+                        print("You do not have the required server booster role.")
+                        return jsonify({"Status": "You need to Server boost on this account"}), 401
+                    
+                elif key['used'] and key['uuid']:
+                    # Find key owner ( should only be used in the "login" aspect of each)
+                    owner_key = backend.sendcmd('Users', 'find_one', {'license_key': license_key})
+                    # Hwid used, validating login...
+
+                    # if the discord id of account matches stored discord id of the key in the db, give user option for regen request else,
+                    #  its just some random kid tryna use a valid key , so if the real user actually sends a regen request the bot would send
+                    #  us a message saying that user @user requested to get a hwid reset, send the pc info initially registered and stored in the key,
+                    #  and send the pc info of the pc the user sent the regen request in we can then analyze it and approve or deny it, if they disagree,
+                    #  they can contact support and we can sort it out
+
+                    #NOTE:  key.get('uuid') and user.get('uuid') are the same
+
+                    
+
+                    if owner_key['uuid'] == uuid:
+                        print("UUID valid.")
+                    else:
+                        print("UUID mismatch.")
+                        if user_id == owner_key['discord_id']:
+                            print("Hmm, might actually need a hwid reset from real key owner")
+                            return jsonify({"Status": "HWID mismatch. Regen Request Option"}), 402
+                        else:
+                            return jsonify({"Status": "HWID mismatch. Please contact support."}), 403
+                    if owner_key['discord_id'] == user_id:
+                        if owner_key.get('ban_user', False):
+                            print("User is banned.")
+                            return jsonify({"Status": "Banned"}), 405
+                        # Check if the user still has the serverbooster role
+                        if has_role(user_id, SERVERBOOSTER_ROLE_ID, GUILD_ID):
+                            print("Login successful.")
+                            # Store License Conf
+                            store_key(license_key) 
+
+                            
+                            # Access or initialize the activation_data field in the existing owner_key
+                            activations = owner_key.get('activations', [])
+                            logs = owner_key.get('logs', [])
+
+                            # Append new activation and log to the lists
+                            activations.append({"pc_name": pc_name, "date": login_time})
+                            logs.append(f"{pc_name} logged in on {login_time}")
+
+                            # Update the owner_key with the modified lists
+                            owner_key['activations'] = activations
+                            owner_key['logs'] = logs
+
+                            if "PREMIUM" in license_key:
+                                status = "Premium"
+                            elif "SERVERBOOSTER" in license_key:
+                                status = "Serverbooster"
+                            elif "EXCLUSIVE" in license_key:
+                                status = "Exclusive"
+                            else:
+                                status = "Exclusive"
+
+                            # Update DB
+                            backend.sendcmd('Users', 'update_one', {
+                                "filter": {"license_key": license_key},
+                                "update": {'$set': {
+                                    "activations": activations,
+                                    "logs": logs,
+                                    "status": status
+                                }}
+                            })
+
+                            # Ensure _id is included and converted to string
+                            owner_key["_id"] = str(owner_key["_id"]) if "_id" in owner_key else None
+
+                            # Convert _id fields inside activations (if applicable)
+                            for activation in activations:
+                                if "_id" in activation:
+                                    activation["_id"] = str(activation["_id"])
+
+                            # Return a successful response
+                            return jsonify({
+                                "Status": "Success",
+                                "license_info": {
+                                    "_id": owner_key["_id"],  # Include _id in response
+                                    "license_key": license_key,
+                                    "activations": activations[-2:],  # Show last 2 activations
+                                    "customer": owner_key.get("customer", ""),
+                                    "product": owner_key.get("status", ""),
+                                    "logs": logs[-3:]  # Show last 3 logs
+                                }
+                            }), 200
+
+
+
+                        else:
+                            print("Expired Serverbooster key")
+                            backend.ConfigureTweak("Serverboost", False)
+                            return jsonify({"Status": "Expired Serverbooster, please boost the server"}), 404
+                    else:
+                        print("Invalid Discord User Account")
+                        return jsonify({"Status": "Key not activated on this Discord account. Please contact support."}), 403
+                else:
+                    # This block is executed if the license key is in an invalid or unexpected state.
+                    # For example:
+                    # - The key is marked as 'used' but has no associated UUID.
+                    # - The key has a UUID but is not marked as 'used'.
+                    # - The key's data has been tampered with or corrupted.
+                    # This indicates a fatal credential error, likely due to database tampering, a race condition, or a logic bug.
+                    print("Fatal Credential Error: License key data is inconsistent or invalid.")
+                    return jsonify({"Status": "Fatal Credential Error: License key data has been modified or is corrupted. Please contact support."}), 444
+            # Exclusive License Key
+            elif license_key.startswith("ELITE-EXCLUSIVE"):
+                # If the key is not used, proceed with HWID and user_id check
+                if not key.get('used') and key.get('uuid') is None:
+                    # Update the key to mark it as used
+                    backend.sendcmd('2XD', 'update_one', {
+                        "filter": {"license_key": license_key},
+                        "update": {'$set': {f'used': True, 'uuid': uuid}}
+                    })
+                        
+
+                    # Insert the user license info
+                    backend.sendcmd("Users", "update_one", {
+                        "filter": {"discord_id": user_id},
+                        "update": {
+                            '$set': {
+                                "used": True,
+                                "pc_info": pc_info,
+                                'ban_user': False,
+                                'uuid': uuid,
+                                'status': "Exclusive"
+                                }
+                        }
+                    })
+
+                    print("Login successful.")
+                    assign_role_to_user(user_id, EXCLUSIVE_ROLE_ID)
+                    assign_role_to_user(user_id, CUSTOMER_ROLE_ID)
+                    # Store License Conf
+                    store_key(license_key)
+                    license_info = create_license_info(license_key, user_id)
+                    return jsonify({"Status": "Success", "license_info": license_info}), 200
+
+                elif key.get('used') and key.get('uuid'):
+                    owner_key = backend.sendcmd('Users', 'find_one', {'license_key': license_key})
+                    if owner_key.get('uuid') == uuid:
+                        print("UUID valid.")
+                    else:
+                        print("UUID mismatch.")
+                        if user_id == owner_key.get('discord_id'):
+                            print("Hmm, might actually need a hwid reset from real key owner")
+                            return jsonify({"Status": "HWID mismatch. Regen Request Option"}), 402
+                        else:
+                            return jsonify({"Status": "HWID mismatch. Please contact support."}), 403
+                    if owner_key.get('discord_id') == user_id:
+                        if owner_key.get('ban_user', False):
+                            print("User is banned.")
+                            return jsonify({"Status": "Banned"}), 405
+                        
+                        print("Login successful.")
+                        # Store License Conf
+                        store_key(license_key)
+
+                        # Access or initialize the activation_data field in the existing owner_key
+                        activations = owner_key.get('activations', [])
+                        logs = owner_key.get('logs', [])
+
+                        # Append new activation and log to the lists
+                        activations.append({"pc_name": pc_name, "date": login_time})
+                        logs.append(f"{pc_name} logged in on {login_time}")
+
+                        # Update the owner_key with the modified lists
+                        owner_key['activations'] = activations
+                        owner_key['logs'] = logs
+
+                        if "PREMIUM" in license_key:
+                            status = "Premium"
+                        elif "SERVERBOOSTER" in license_key:
+                            status = "Serverbooster"
+                        elif "EXCLUSIVE" in license_key:
+                            status = "Exclusive"
+                        else:
+                            status = "Exclusive"
+
+                        # Update DB
+                        backend.sendcmd('Users', 'update_one', {
+                            "filter": {"license_key": license_key},
+                            "update": {'$set': {
+                                "activations": activations,
+                                "logs": logs,
+                                "status": status
+                            }}
+                        })
+
+                        # Ensure _id is included and converted to string
+                        owner_key["_id"] = str(owner_key["_id"]) if "_id" in owner_key else None
+
+                        # Convert _id fields inside activations (if applicable)
+                        for activation in activations:
+                            if "_id" in activation:
+                                activation["_id"] = str(activation["_id"])
+
+                        # Return a successful response
+                        return jsonify({
+                            "Status": "Success",
+                            "license_info": {
+                                "_id": owner_key["_id"],  # Include _id in response
+                                "license_key": license_key,
+                                "activations": activations[-2:],  # Show last 2 activations
+                                "customer": owner_key.get("customer", ""),
+                                "product": owner_key.get("status", ""),
+                                "logs": logs[-3:]  # Show last 3 logs
+                            }
+                        }), 200
+
+         
+                    else:
+                        print("Invalid Discord User Account")
+                        return jsonify({"Status": "Key not activated on this Discord account. Please contact support."}), 403
+                else:
+                    print("Fatal Credential Error: License key data is inconsistent or invalid.")
+                    return jsonify({"Status": "Fatal Credential Error: License key data has been modified or is corrupted. Please contact support."}), 444
+                    
+            # Premium License Key
+            elif license_key.startswith("ELITE-PREMIUM"):
+                # If the key is not used, proceed with HWID and user_id check
+                if not key.get('used') and key.get('uuid') is None:
+                    # Update the key to mark it as used
+                    backend.sendcmd('2XD', 'update_one', {
+                        "filter": {"license_key": license_key},
+                        "update": {'$set': {f'used': True, 'uuid': uuid}}
+                    })
+
+                    # Insert the user license info
+                    backend.sendcmd("Users", "update_one", {
+                        "filter": {"discord_id": user_id},
+                        "update": {
+                            '$set': {
+                                "used": True,
+                                "pc_info": pc_info,
+                                'ban_user': False,
+                                'uuid': uuid,
+                                'status': "Premium"
+                                }
+                        }
+                    })
+
+                    print("Login successful.")
+                    assign_role_to_user(user_id, PREMIUM_ROLE_ID)
+                    assign_role_to_user(user_id, CUSTOMER_ROLE_ID)
+                    # Store License Conf
+                    store_key(license_key)
+                    license_info = create_license_info(license_key, user_id)
+                    print("FROOGGGGG: "+ json.dumps(license_info, indent=2))
+
+                    return jsonify({"Status": "Success", "license_info": license_info}), 200
+                
+                elif key.get('used') and key.get('uuid'):
+                    owner_key = backend.sendcmd('Users', 'find_one', {'license_key': license_key})
+                    if owner_key.get('uuid') == uuid:
+                        print("UUID valid.")
+                    else:
+                        print("UUID mismatch.")
+                        if user_id == owner_key.get('discord_id'):
+                            print("Hmm, might actually need a hwid reset from real key owner")
+                            return jsonify({"Status": "HWID mismatch. Regen Request Option"}), 402
+                        else:
+                            return jsonify({"Status": "HWID mismatch. Please contact support."}), 403
+                    if owner_key.get('discord_id') == user_id:
+                        if owner_key.get('ban_user', False):
+                            print("User is banned.")
+                            return jsonify({"Status": "Banned"}), 405
+                        
+                        print("Login successful.")
+                        # Store License Conf
+                        store_key(license_key) 
+
+                        # Access or initialize the activation_data field in the existing owner_key
+                        activations = owner_key.get('activations', [])
+                        logs = owner_key.get('logs', [])
+
+                        # Append new activation and log to the lists
+                        activations.append({"pc_name": pc_name, "date": login_time})
+                        logs.append(f"{pc_name} logged in on {login_time}")
+
+                        # Update the owner_key with the modified lists
+                        owner_key['activations'] = activations
+                        owner_key['logs'] = logs
+
+                        if "PREMIUM" in license_key:
+                            status = "Premium"
+                        elif "SERVERBOOSTER" in license_key:
+                            status = "Serverbooster"
+                        elif "EXCLUSIVE" in license_key:
+                            status = "Exclusive"
+                        else:
+                            status = "Exclusive"
+
+                        # Update DB
+                        backend.sendcmd('Users', 'update_one', {
+                            "filter": {"license_key": license_key},
+                            "update": {'$set': {
+                                "activations": activations,
+                                "logs": logs,
+                                "status": status
+                            }}
+                        })
+
+                        # Ensure _id is included and converted to string
+                        owner_key["_id"] = str(owner_key["_id"]) if "_id" in owner_key else None
+
+                        # Convert _id fields inside activations (if applicable)
+                        for activation in activations:
+                            if "_id" in activation:
+                                activation["_id"] = str(activation["_id"])
+
+                        # Return a successful response
+                        return jsonify({
+                            "Status": "Success",
+                            "license_info": {
+                                "_id": owner_key["_id"],  # Include _id in response
+                                "license_key": license_key,
+                                "activations": activations[-2:],  # Show last 2 activations
+                                "customer": owner_key.get("customer", ""),
+                                "product": owner_key.get("status", ""),
+                                "logs": logs[-3:]  # Show last 3 logs
+                            }
+                        }), 200
+
+                    else:
+                        print("Invalid Discord User Account")
+                        return jsonify({"Status": "Key not activated on this Discord account. Please contact support."}), 403
+                else:
+                    print("Fatal Credential Error: License key data is inconsistent or invalid.")
+                    return jsonify({"Status": "Fatal Credential Error: License key data has been modified or is corrupted. Please contact support."}), 444
+
+            else:
+                print("Invalid License key")
+                return jsonify({"Status": "Invalid License key(fmt), Please Insert a valid one"}), 202
+        else:
+            print("Invalid License key")
+            return jsonify({"Status": "Invalid License key, Please Insert a valid one"}), 201
+
+    except Exception as e:
+        print(f"Login error: {str(e)}")  
+        return jsonify({"Status": "error"}), 500  
+
+
+
+
+@app.route('/api/license/Request_reset', methods=['POST'])
+@cross_origin()
+def send_request():
+    pc_info = PCInfo.get_pcinfo()
+    data = request.json
+    license_key = data.get('license_key', "")
+    description = data.get('description', "")
+
+    key_user = backend.sendcmd('Users', 'find_one', {'license_key': license_key})
+    if not key_user:
+        return jsonify({"Status": "Error", "Message": "License key not found"}), 404
+
+    pending_request = backend.sendcmd("Pending", 'find_one', {"license_key": license_key})
+
+    if pending_request:
+        return jsonify({"Status": "Error", "Message": "Existing request still pending"}), 201
+
+    backend.sendcmd('Pending', 'insert_one', {
+        "license_key": license_key,
+        "description": description,
+        "key_user": key_user, # contains stored pc info
+        "new_info": pc_info, # pc info of user what requested
+        "Approved": False,
+        "Processed": False
+    })
+
+    # Send request to the bot via database (bot.py will fetch this)
+    return jsonify({"Status": "Success", "key_info": key_user}), 200
+
+
+
+@app.route('/api/Requests_status', methods=['POST'])
+def request_status():
+
+    try:
+        # Attempt to load the license configuration file
+        with open(f"{BASE_PATH}/license_conf.json", "r") as file:
+            license_data = json.load(file)
+            license_key = license_data.get("license_key")
+
+    except (FileNotFoundError, IOError) as e:
+        print(f"Error loading license data: {e}")
+        return jsonify({"Status": "Failed", "message": "Invalid, Free user, or config modified/deleted"}), 400
+
+    if not license_key:
+        return jsonify({"Status": "Error", "message": "License key missing from config"}), 400
+
+    # Fetch the user from the database using the license key
+    user = backend.sendcmd("Users", "find_one", {"license_key": license_key})
+
+    if not user:
+        return jsonify({"Status": "Error", "message": "License key not found"}), 404
+
+    request_status = user.get("request_status")
+    if not request_status:
+        return jsonify({"Status": "Error", "message": "no request status"}), 201
+
+    if "approved" in request_status:
+        message =  "Your HWID reset has been approved, you can now use your key."
+    elif "denied" in request_status:
+        message =  "Your request was denied. If you think it's a mistake, contact mods."
+    else:
+        return jsonify({"Status": "Error", "message": "No pending request status found"}), 404
+
+    # Remove request_status after fetching
+    backend.sendcmd("Users", 'update_one', {
+    "filter": {"license_key": license_key},
+    "update": {"$unset": {"request_status": ""}}
+    })
+    return jsonify({"Status": "Success", "message": message}), 200
+
+
+performance_settings_path = os.path.join(os.path.dirname(__file__), "Tweaks", "tweaks_config.json")
+
+# Load JSON data into a list
+performance_settings = []
+if os.path.exists(performance_settings_path):  # Check if the file exists
+    with open(performance_settings_path, "r", encoding="utf-8") as file:
+        try:
+            data = json.load(file)
+            if isinstance(data, list):  # Ensure it's a list before assigning
+                performance_settings = data
+            else:
+                print("Warning: JSON data is not a list!")
+        except json.JSONDecodeError as e:
+            print(f"Error loading JSON: {e}")
 
 def check_registry(value_name: str, path: str) -> bool:
     try:
@@ -1634,9 +2062,20 @@ def fetch_tweak_details(tweak):
         if "Favourites" not in tweak["Category"]:
             tweak["Category"].append("Favourites")
 
+    # Ensure tweak["Category"] is a list, not a set
+    if isinstance(tweak.get("Category"), set):
+        tweak["Category"] = list(tweak["Category"])
+
+    # Get user data
+    userdata = load_user_data()
+    user_id = userdata.get('id', "")
+
     # Fetch rating details from backend
     stored_tweak = backend.sendcmd("Ratings", "find_one", {"value_name": tweak_name})
-
+    user_rated = backend.sendcmd("Users", "find_one", {"discord_id": user_id})
+    user_ratings = user_rated.get("tweak_ratings", {}) if user_rated and isinstance(user_rated.get("tweak_ratings"), dict) else {}
+    user_rating = user_ratings.get(tweak_name, 0)  
+        
     if stored_tweak:
         rating_count = stored_tweak.get("RatingCount", 0)
         total_rating = stored_tweak.get("TotalRating", 0)
@@ -1644,23 +2083,35 @@ def fetch_tweak_details(tweak):
         average_rating = total_rating / rating_count if rating_count > 0 else 0
 
         tweak["RatingCount"] = rating_count
-        tweak["Rating"] = round(average_rating, 2)  
+        tweak["Rating"] = round(average_rating, 2)
+        tweak["UserRating"] = user_rating 
     else:
         tweak["RatingCount"] = 0
         tweak["Rating"] = 0
+        tweak["UserRating"] = 0
 
     return tweak
 
 @app.route('/api/tweaks/tweak_config', methods=['GET'])
 @cross_origin()
 def get_tweak_config():
-    tweaks = performance_settings
+    global performance_settings  # Ensure thread safety if modified elsewhere
 
     # Use ThreadPoolExecutor to parallelize registry reads
     with concurrent.futures.ThreadPoolExecutor() as executor:
-        tweaks = list(executor.map(fetch_tweak_details, tweaks))
+        tweaks = list(executor.map(fetch_tweak_details, performance_settings))
 
-    response = jsonify({"encrypted_data": backend._mdmdddkd33(json.dumps(tweaks), "C:/Program Files (x86)/EliteOptimizer")})
+    # Ensure all sets in tweaks are converted to lists
+    for tweak in tweaks:
+        if isinstance(tweak.get("Category"), set):
+            tweak["Category"] = list(tweak["Category"])
+
+    try:
+        encrypted_data = backend._mdmdddkd33(json.dumps(tweaks), "C:/Program Files (x86)/EliteOptimizer")
+    except Exception as e:
+        return jsonify({"error": f"Encryption failed: {e}"}), 500
+
+    response = jsonify({"encrypted_data": encrypted_data})
     
     # Prevent caching
     response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
@@ -1670,15 +2121,10 @@ def get_tweak_config():
     return response
 
 
-
 # Discord Client Setup
 intents = discord.Intents.default()
 intents.members = True
 client = discord.Client(intents=intents)
-
-PREMIUM_ROLE_ID = 1229258489130516571
-SERVERBOOSTER_ROLE_ID = 1224451631853338886
-GUILD_ID = 1205740491845668874
 
 bot_ready_lock = threading.Lock()
 bot_ready_flag = False
@@ -1693,6 +2139,17 @@ def load_user_data():
         return None
 
 # Check if the user is banned
+def is_hwid_valid():
+    try:
+        user = backend.sendcmd("Users", "find_one", {"uuid": PCInfo.get_hwid()})
+        if user:
+            return True
+        else:
+            return False
+    except Exception as e:
+        print(f"Failed to verify HWID: {e}")
+        return False
+
 def is_user_banned():
     try:
         user = backend.sendcmd("Users", "find_one", {"uuid": PCInfo.get_hwid()})
@@ -1704,21 +2161,31 @@ def is_user_banned():
 # Check if the user has premium or server booster roles
 async def check_user_roles(member):
     premium_role = discord.utils.get(member.guild.roles, id=PREMIUM_ROLE_ID)
+    exclusive_role = discord.utils.get(member.guild.roles, id=EXCLUSIVE_ROLE_ID)
     serverbooster_role = discord.utils.get(member.guild.roles, id=SERVERBOOSTER_ROLE_ID)
 
     if serverbooster_role in member.roles and premium_role in member.roles:
         return "Serverbooster"
+    elif serverbooster_role in member.roles and exclusive_role in member.roles:
+        return "Serverbooster"
     elif serverbooster_role in member.roles:
         return "Serverbooster"
+    elif exclusive_role in member.roles:
+        return "Exclusive"
     elif premium_role in member.roles:
         return "Premium"
     return False
 
 # Check premium status and HWID
 async def check_premium_and_hwid():
-    if is_user_banned():
-        print("You have been banned.")
-        return False
+    hwid_valid = is_hwid_valid()
+    
+    if hwid_valid:
+        if is_user_banned():
+            print("You have been banned.")
+            return False
+    else:
+        print("Invalid HWID.")
 
     user_data = load_user_data()
     if not user_data:
@@ -1737,24 +2204,46 @@ async def check_premium_and_hwid():
         print("Member not found.")
         return False
 
-    return await check_user_roles(member)
+    premium_status = await check_user_roles(member)
 
-# Flask endpoint to check premium status
-@app.route('/api/ispremium', methods=['GET'])
+    # Append " - Invalid HWID" if the HWID is invalid and the user isn't Free
+    if not hwid_valid and premium_status in ["Serverbooster", "Exclusive", "Premium"]:
+        premium_status += " - Invalid HWID"
+
+    return premium_status
+
+
+@app.route('/api/user_status', methods=['GET'])
 @cross_origin()
-def check_premium():
+def check_status():
     try:
         premium_status = asyncio.run(check_premium_and_hwid())
 
-        if premium_status == "Serverbooster":
-            return jsonify({"melancholy": "2222222", "type": "Serverbooster"})
-        elif premium_status == "Premium":
-            return jsonify({"melancholy": "2222222", "type": "Premium"})
+        # If the premium status is "Free", return the fallback message
+        if premium_status == "Free":
+            return jsonify({"111111111111": "999999999999999"})
+        
+        # If HWID is invalid, prevent checking banned status
+        if "Invalid HWID" in premium_status:
+            return jsonify({"melancholy": "2222222", "type": premium_status})
+
+        # Check if the user is banned
+        if is_user_banned():
+            premium_status += " - Banned"
+
+
+
+        # Return based on the status
+        if premium_status in ["Serverbooster", "Exclusive", "Premium", 
+                               "Serverbooster - Invalid HWID", "Exclusive - Invalid HWID", "Premium - Invalid HWID", 
+                               "Serverbooster - Banned", "Exclusive - Banned", "Premium - Banned"]:
+            return jsonify({"melancholy": "2222222", "type": premium_status})
         else:
             return jsonify({"111111111111": "999999999999999"})
+
     except Exception as e:
         print(f"Error in premium check: {e}")
-        return jsonify({"status": "error", "message": str(e)})
+        return jsonify({"111111111111": "999999999999999"})
 
 
 def run_bot():
@@ -1771,14 +2260,13 @@ def run_bot():
 bot_thread = threading.Thread(target=run_bot)
 bot_thread.start()
 
-# Wait for the bot to be ready
 def wait_for_bot_ready():
     global bot_ready_flag
     while True:
         with bot_ready_lock:
             if bot_ready_flag:
                 break
-        time.sleep(0.1)  # Sleep briefly to avoid busy-waiting
+        time.sleep(0.1)  
 
 wait_for_bot_ready()
 
@@ -1823,9 +2311,8 @@ def rate_tweak():
     tweak = backend.sendcmd("Ratings", "find_one", {"value_name": tweak_name})
 
     # Get user data
-    with open(f"{BASE_PATH}/user_data.json", 'r', encoding='utf-8') as file:
-        userdata = json.load(file).get('user_data', {})
-        user_id = userdata.get('id', "")
+    userdata = load_user_data()
+    user_id = userdata.get('id', "")
 
     if not user_id:
         return jsonify({
@@ -1835,45 +2322,50 @@ def rate_tweak():
 
     # Fetch user details
     user_rated = backend.sendcmd("Users", "find_one", {"discord_id": user_id})
-    user_ratings = user_rated.get("ratings", {}) if user_rated else {}
+    user_ratings = user_rated.get("tweak_ratings", {}) if user_rated else {}
+    
+    # Ensure user_ratings is always a dictionary (even if it's empty)
+    if not isinstance(user_ratings, dict):
+        user_ratings = {}
 
-    # Handle existing ratings
     if tweak:
+        rating_count = tweak.get("RatingCount", 1)
         existing_rating = user_ratings.get(tweak_name)
-
-        if existing_rating:
+        if existing_rating is not None:
             # Update existing rating (no change in rating count)
             rating_difference = rating - existing_rating
             new_total_rating = tweak.get("TotalRating", 0) + rating_difference
 
-            backend.sendcmd("Ratings", "update_one", {
-                "filter": {"value_name": tweak_name},
-                "update": {"$set": {"TotalRating": new_total_rating}}
-            })
-        else:
-            # Add new rating and increment the rating count
-            new_total_rating = tweak.get("TotalRating", 0) + rating
-            new_rating_count = tweak.get("RatingCount", 0) + 1
+            new_rating_count = rating_count # Dont add to total rating count if user has already rated tweak
 
-            backend.sendcmd("Ratings", "update_one", {
-                "filter": {"value_name": tweak_name},
-                "update": {"$set": {"TotalRating": new_total_rating, "RatingCount": new_rating_count}}
-            })
-        
-        # Update user rating
-        backend.sendcmd("Users", "update_one", {
-            "filter": {"discord_id": user_id},
-            "update": {"$set": {f"ratings.{tweak_name}": rating}}
+            print("nr"+ str(new_total_rating))
+            print("nc"+ str(new_rating_count))
+        else:
+            # Add new rating (since the user hasn't rated this tweak before)
+            new_total_rating = tweak.get("TotalRating", 0) + rating
+            new_rating_count = rating_count + 1
+
+        # Update the tweak rating count
+        backend.sendcmd("Ratings", "update_one", {
+            "filter": {"value_name": tweak_name},
+            "update": {"$set": {"TotalRating": new_total_rating, "RatingCount": new_rating_count}}
         })
 
-        new_avg_rating = round(new_total_rating / tweak.get("RatingCount", 1), 2)
-        message = "Your rating for '{tweak_name}' has been updated." if existing_rating else "Your rating for '{tweak_name}' has been added."
+        # Store the new rating in the user's ratings dictionary
+        user_ratings[tweak_name] = rating
+
+        # Update the user document with the modified ratings dictionary
+        backend.sendcmd("Users", "update_one", {
+            "filter": {"discord_id": user_id},
+            "update": {"$set": {"tweak_ratings": user_ratings}}
+        })
+        
+        new_avg_rating = round(new_total_rating / rating_count, 2)
 
         return jsonify({
             "success": True,
-            "message": message.format(tweak_name=tweak_name),
             "value_name": tweak_name,
-            "rating": rating,
+            "rating": tweak.get("TotalRating", 1),
             "new_rating": new_avg_rating,
             "total_ratings": tweak.get("RatingCount", 1)
         })
@@ -1900,7 +2392,7 @@ def rate_tweak():
         "message": f"Tweak '{stored_tweak.get('value_name')}' has been added to Ratings with your rating.",
         "value_name": stored_tweak.get("value_name"),
         "rating": stored_tweak.get("TotalRating"),
-        "total_ratings": stored_tweak.get("RatingCount")
+        "total_ratings": stored_tweak.get("RatingCount"),
     })
 
 @app.route('/api/tweaks/toggle', methods=['POST'])

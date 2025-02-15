@@ -1,6 +1,5 @@
 import Navbar from '@/components/shared/Navbar';
 import React, { useState, useEffect, useCallback  } from "react";
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { Star } from 'lucide-react';
 import { BookmarkIcon } from 'lucide-react';
@@ -19,7 +18,7 @@ interface PerformanceSetting {
   title: string;
   description: string;
   Rating: number;
-  RatingCount: number;
+  RatnigCount: number;
   tags: string;
   value_name: string;
   Enabled: boolean;
@@ -46,9 +45,9 @@ const Tweaks: React.FC<MyComponentProps> = ({ index, setting }) => {
   const [performanceSettings, setPerformanceSettings] = useState<PerformanceSetting[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedTweak, setSelectedTweak] = useState<PerformanceSetting | null>(null);
-  const [isPremium, setIsPremium] = useState<null | string>(null);
+  const [user_status, setuser_status] = useState<null | string>(null);
   const [bookmarks, setBookmarks] = useState<{ [key: number]: boolean }>({});
-
+  
   useEffect(() => {
     if (setting && setting.Category) {
       setBookmarks((prevState) => ({
@@ -76,21 +75,11 @@ const Tweaks: React.FC<MyComponentProps> = ({ index, setting }) => {
     });
   };
 
-  
-  function xxdkw(hexText: string, filePath: string): string {
-    const encryptedBytes = Buffer.from(hexText, 'hex');
-    let decryptedText = '';
 
-    for (let i = 0; i < encryptedBytes.length; i++) {
-      decryptedText += String.fromCharCode(encryptedBytes[i] ^ filePath.charCodeAt(i % filePath.length));
-    }
 
-    return decryptedText;
-  }
-
-  const fetchPremiumStatus = async () => {
+  const fetchUserStatus = async () => {
     try {
-      const response = await fetch(`${BACKEND_URL}/api/ispremium`, {
+      const response = await fetch(`${BACKEND_URL}/api/user_status`, {
         method: "GET",
         headers: { "Content-Type": "application/json" },
       });
@@ -99,23 +88,25 @@ const Tweaks: React.FC<MyComponentProps> = ({ index, setting }) => {
   
       if (data.melancholy === "2222222") {
         if (data.type === "Serverbooster") {
-          setIsPremium("Serverbooster");
+          setuser_status("Serverbooster");
+        } else if (data.type === "Exclusive") {
+          setuser_status("Exclusive");
         } else if (data.type === "Premium") {
-          setIsPremium("Premium");
+          setuser_status("Premium");
         } else {
-          setIsPremium("Free");
+          setuser_status("Free");
         }
       } else {
-        setIsPremium("Free");
+        setuser_status("Free");
       }
     } catch (error) {
-      console.error("Error fetching premium status:", error);
-      setIsPremium("Free");
+      console.error("Error fetching user status:", error);
+      setuser_status("Free");
     }
   };
   useEffect(() => {
 
-  fetchPremiumStatus();
+  fetchUserStatus();
 }, []);
 
 const isValidJson = useCallback((str: string): boolean => {
@@ -128,6 +119,18 @@ const isValidJson = useCallback((str: string): boolean => {
 }, []);
 
 const fetchConfig = useCallback(async () => {
+  // Define xxdkw inside useCallback
+  const xxdkw = (hexText: string, filePath: string): string => {
+    const encryptedBytes = Buffer.from(hexText, 'hex');
+    let decryptedText = '';
+
+    for (let i = 0; i < encryptedBytes.length; i++) {
+      decryptedText += String.fromCharCode(encryptedBytes[i] ^ filePath.charCodeAt(i % filePath.length));
+    }
+
+    return decryptedText;
+  };
+
   try {
     const response = await fetch(`${BACKEND_URL}/api/tweaks/tweak_config`);
     if (!response.ok) {
@@ -147,11 +150,12 @@ const fetchConfig = useCallback(async () => {
   } finally {
     setLoading(false);
   }
-}, [xxdkw, setPerformanceSettings, setLoading, isValidJson, BACKEND_URL]);
+}, [setPerformanceSettings, setLoading, isValidJson]); // No need to include BACKEND_URL or xxdkw
 
 useEffect(() => {
   fetchConfig();
-}, [fetchConfig, selectedTab, searchQuery]);
+}, [fetchConfig]);  // Empty dependency array ensures this runs only once on mount
+
 
 const handleFavourite = async (setting: any, isFavourite: number) => {
   try {
@@ -221,29 +225,17 @@ const handleFavourite = async (setting: any, isFavourite: number) => {
         },
         body: JSON.stringify({ value_name: valueId, rating }),
       });
-
+  
       if (!response.ok) {
         console.error(`Failed to submit rating: ${response.status}`);
         return;
       }
-
+  
       const data = await response.json();
-
-      setPerformanceSettings((prevSettings) =>
-        prevSettings.map((setting) =>
-          setting.value_name === valueId
-            ? {
-                ...setting,
-                Rating:
-                  (setting.Rating * setting.RatingCount + rating) /
-                  (setting.RatingCount + 1),
-                RatingCount: setting.RatingCount + 1,
-              }
-            : setting
-        )
-      );
-
-      console.log("New rating:", data.new_rating);
+  
+      await fetchConfig();
+      
+  
     } catch (error) {
       console.error("Error submitting rating:", error);
     }
@@ -251,27 +243,22 @@ const handleFavourite = async (setting: any, isFavourite: number) => {
   
   const StarRating: React.FC<StarRatingProps> = ({
     initialRating,
-    initialRatingCount = 0,
     valueId,
     onRatingSubmit,
+    userRating = 0, // Default to 0 if userRating is not provided
   }) => {
     const [rating, setRating] = useState<number>(initialRating);
-    const [ratingCount, setRatingCount] = useState<number>(initialRatingCount);
     const [hover, setHover] = useState<number>(0);
     const [showTooltip, setShowTooltip] = useState<boolean>(false);
   
+  
     // Check if the user can interact with the rating (premium only)
-    const canRate = isPremium === "Premium";
+    const canRate = user_status === "Premium";
   
     const handleRatingClick = (selectedRating: number, event: React.MouseEvent): void => {
       event.stopPropagation(); // Prevent click event from propagating
       if (!canRate) return; // Do not allow interaction if not premium
   
-      const newRatingCount = ratingCount + 1;
-      const newRating = (rating * ratingCount + selectedRating) / newRatingCount;
-  
-      setRating(newRating);
-      setRatingCount(newRatingCount);
       onRatingSubmit(valueId, selectedRating);
       setShowTooltip(false);
     };
@@ -305,7 +292,7 @@ const handleFavourite = async (setting: any, isFavourite: number) => {
                     key={star}
                     size={20}
                     className={`cursor-pointer ${
-                      hover >= star || rating >= star
+                      hover >= star || userRating >= star
                         ? "fill-yellow-400 text-yellow-400"
                         : "text-gray-400"
                     }`}
@@ -546,23 +533,24 @@ const handleFavourite = async (setting: any, isFavourite: number) => {
                           initialRatingCount={setting.RatingCount}
                           valueId={setting.value_name}
                           onRatingSubmit={handleRatingSubmit}
+                          userRating={setting.UserRating} // Pass user_rating here
                         />
                         <p className="text-[10px] text-[#7A7A7A]">({setting.RatingCount} ratings)</p>
 
                       </div>
                       <RadixSwitch.Root
                         className={`relative h-[20px] w-[42px] rounded-full outline-none border-[#272727] border-[1px]
-                          ${isPremium === "Premium" || !setting.premium ? "bg-[#494949] cursor-pointer" : "bg-[#202125] cursor-default"}
+                          ${user_status === "Premium" || !setting.premium ? "bg-[#494949] cursor-pointer" : "bg-[#202125] cursor-default"}
                           data-[state=checked]:bg-[#5B2AAB]`}
                         id={`switch-${index}`}
                         checked={setting.Enabled}
                         onCheckedChange={() => handleSwitchToggle(index)}
-                        disabled={setting.premium && isPremium !== "Premium"} // Disable switch if setting.premium is true unless isPremium is "Premium"
+                        disabled={setting.premium && user_status !== "Premium"} // Disable switch if setting.premium is true unless user_status is "Premium"
                         onClick={(e) => e.stopPropagation()} // Prevent modal trigger
                       >
                         <RadixSwitch.Thumb
                           className={`block size-[18px] translate-x-0.5 rounded-full transition-transform duration-100 will-change-transform
-                            ${isPremium === "Premium" || !setting.premium ? "bg-[#c4c4c4] cursor-pointer" : "bg-[#27282C] cursor-default"}
+                            ${user_status === "Premium" || !setting.premium ? "bg-[#c4c4c4] cursor-pointer" : "bg-[#27282C] cursor-default"}
                             data-[state=checked]:translate-x-[23px] data-[state=checked]:bg-[#F5F5F5]`}
                         />
                       </RadixSwitch.Root>

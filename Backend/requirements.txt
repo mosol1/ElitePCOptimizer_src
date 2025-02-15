@@ -11,3 +11,4 @@ pywin32
 py-cpuinfo
 pycryptodome
 pymongo
+redispy

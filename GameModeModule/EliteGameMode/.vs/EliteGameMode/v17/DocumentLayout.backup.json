@@ -1,0 +1,58 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\Solar\\Desktop\\elite-optimizer\\GameModeModule\\EliteGameMode\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{98398308-3368-4A3F-B37A-E6566715EC27}|EliteGameMode\\EliteGameMode.vcxproj|C:\\Users\\Solar\\Desktop\\elite-optimizer\\GameModeModule\\EliteGameMode\\EliteGameMode\\dllmain.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{98398308-3368-4A3F-B37A-E6566715EC27}|EliteGameMode\\EliteGameMode.vcxproj|solutionrelative:EliteGameMode\\dllmain.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{98398308-3368-4A3F-B37A-E6566715EC27}|EliteGameMode\\EliteGameMode.vcxproj|C:\\Users\\Solar\\Desktop\\elite-optimizer\\GameModeModule\\EliteGameMode\\EliteGameMode\\GameDetector.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{98398308-3368-4A3F-B37A-E6566715EC27}|EliteGameMode\\EliteGameMode.vcxproj|solutionrelative:EliteGameMode\\GameDetector.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 2,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{aa2115a1-9712-457b-9047-dbb71ca2cdd2}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "GameDetector.cpp",
+              "DocumentMoniker": "C:\\Users\\Solar\\Desktop\\elite-optimizer\\GameModeModule\\EliteGameMode\\EliteGameMode\\GameDetector.cpp",
+              "RelativeDocumentMoniker": "EliteGameMode\\GameDetector.cpp",
+              "ToolTip": "C:\\Users\\Solar\\Desktop\\elite-optimizer\\GameModeModule\\EliteGameMode\\EliteGameMode\\GameDetector.cpp",
+              "RelativeToolTip": "EliteGameMode\\GameDetector.cpp",
+              "ViewState": "AgIAAFgAAAAAAAAAAAAUwIAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2025-02-12T00:51:06.886Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "dllmain.cpp",
+              "DocumentMoniker": "C:\\Users\\Solar\\Desktop\\elite-optimizer\\GameModeModule\\EliteGameMode\\EliteGameMode\\dllmain.cpp",
+              "RelativeDocumentMoniker": "EliteGameMode\\dllmain.cpp",
+              "ToolTip": "C:\\Users\\Solar\\Desktop\\elite-optimizer\\GameModeModule\\EliteGameMode\\EliteGameMode\\dllmain.cpp",
+              "RelativeToolTip": "EliteGameMode\\dllmain.cpp",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAIAAAACAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2025-02-01T07:17:32.129Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

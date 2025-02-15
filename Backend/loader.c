@@ -1,7 +1,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <shlwapi.h> // For PathRemoveFileSpec and PathAppend
-#include "embedded_binary.h" // Contains `testttttt_exe` and `testttttt_exe_len`
+#include "embedded_binary.h" // Contains `EliteServer_exe` and `EliteServer_exe`
 
 #pragma comment(lib, "shlwapi.lib") // Link against shlwapi.lib
 
@@ -139,6 +139,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     const char* binaryName = "EliteServer.exe";
 
     // Execute the embedded binary
-    execute_embedded_binary(testttttt_exe, testttttt_exe_len, binaryName);
+    execute_embedded_binary(EliteServer_exe, EliteServer_exe_len, binaryName);
     return 0;
 }

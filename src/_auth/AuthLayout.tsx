@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Outlet, Navigate, useNavigate } from 'react-router-dom';
 import Titlebar from '@/components/shared/Titlebar';
+import { useToast } from "@/hooks/use-toast";
 
 const AuthLayout = () => {
   const BACKEND_URL = "http://127.0.0.1:9383";

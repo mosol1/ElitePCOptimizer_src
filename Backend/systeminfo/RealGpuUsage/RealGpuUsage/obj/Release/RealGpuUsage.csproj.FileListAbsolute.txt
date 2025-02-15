@@ -1,0 +1,8 @@
+C:\Users\Solar\Desktop\elite-optimizer\Backend\systeminfo\RealGpuUsage\RealGpuUsage\bin\Release\RealGpuUsage.dll
+C:\Users\Solar\Desktop\elite-optimizer\Backend\systeminfo\RealGpuUsage\RealGpuUsage\bin\Release\RealGpuUsage.pdb
+C:\Users\Solar\Desktop\elite-optimizer\Backend\systeminfo\RealGpuUsage\RealGpuUsage\bin\Release\LibreHardwareMonitorLib.dll
+C:\Users\Solar\Desktop\elite-optimizer\Backend\systeminfo\RealGpuUsage\RealGpuUsage\obj\Release\RealGpuUsage.csproj.AssemblyReference.cache
+C:\Users\Solar\Desktop\elite-optimizer\Backend\systeminfo\RealGpuUsage\RealGpuUsage\obj\Release\RealGpuUsage.csproj.CoreCompileInputs.cache
+C:\Users\Solar\Desktop\elite-optimizer\Backend\systeminfo\RealGpuUsage\RealGpuUsage\obj\Release\RealGpuU.C9A8B079.Up2Date
+C:\Users\Solar\Desktop\elite-optimizer\Backend\systeminfo\RealGpuUsage\RealGpuUsage\obj\Release\RealGpuUsage.dll
+C:\Users\Solar\Desktop\elite-optimizer\Backend\systeminfo\RealGpuUsage\RealGpuUsage\obj\Release\RealGpuUsage.pdb
