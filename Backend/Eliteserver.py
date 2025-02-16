@@ -449,7 +449,6 @@ def handle_auth():
             'discord_id': discord_id,
             'user_data': user_data,
             'status': "Free",
-            'ratings': [],
             'tweak_ratings': [],
         })
         
@@ -1083,6 +1082,7 @@ def get_user_info():
 @app.route('/api/reviews_info', methods=['GET'])
 @cross_origin()
 def get_reviews():
+    reviews = backend.sendcmd("Reviews", 'find_all', {})
     reviews = [
         {
             "id": 1,
@@ -1612,16 +1612,7 @@ def activate():
                     # Find key owner ( should only be used in the "login" aspect of each)
                     owner_key = backend.sendcmd('Users', 'find_one', {'license_key': license_key})
                     # Hwid used, validating login...
-
-                    # if the discord id of account matches stored discord id of the key in the db, give user option for regen request else,
-                    #  its just some random kid tryna use a valid key , so if the real user actually sends a regen request the bot would send
-                    #  us a message saying that user @user requested to get a hwid reset, send the pc info initially registered and stored in the key,
-                    #  and send the pc info of the pc the user sent the regen request in we can then analyze it and approve or deny it, if they disagree,
-                    #  they can contact support and we can sort it out
-
                     #NOTE:  key.get('uuid') and user.get('uuid') are the same
-
-                    
 
                     if owner_key['uuid'] == uuid:
                         print("UUID valid.")
@@ -1985,8 +1976,8 @@ def send_request():
 
 
 @app.route('/api/Requests_status', methods=['POST'])
+@cross_origin()
 def request_status():
-
     try:
         # Attempt to load the license configuration file
         with open(f"{BASE_PATH}/license_conf.json", "r") as file:
@@ -2023,6 +2014,107 @@ def request_status():
     "update": {"$unset": {"request_status": ""}}
     })
     return jsonify({"Status": "Success", "message": message}), 200
+
+def enable_system_restore():
+    try:
+        command1 = r'reg add "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore" /v "SystemRestorePointCreationFrequency" /t REG_DWORD /d 0 /f'
+        command = "PowerShell -Command \"Enable-ComputerRestore -Drive 'C:'\""
+        subprocess.run(command1, shell=True, check=True)
+        subprocess.run(command, shell=True, check=True)
+        print("System restore has been enabled on drive C:")
+    except subprocess.CalledProcessError as e:
+        print(f"Error enabling system restore: {e}")
+
+def get_restore_points():
+    try:
+        command = "PowerShell -Command \"Get-ComputerRestorePoint | Format-Table -AutoSize\""
+        output = subprocess.check_output(command, shell=True, text=True, encoding="utf-8", errors="ignore")
+        
+        restore_points = []
+        lines = output.splitlines()[3:]  # Skipping table headers
+        
+        pattern = r"(\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2})\s+(.+?)\s+(\d+)\s+(\w+)"
+        
+        for line in lines:
+            match = re.match(pattern, line.strip())  # Stripping extra spaces
+            if match:
+                creation_time_str = match.group(1)
+                description = match.group(2).strip()
+                sequence_number = match.group(3)
+                
+                try:
+                    creation_time = datetime.strptime(creation_time_str, "%Y/%m/%d %H:%M:%S")
+                except ValueError:
+                    print(f"Skipping invalid date format: {creation_time_str}")
+                    continue
+
+                restore_points.append({
+                    'id': sequence_number,
+                    'name': description,
+                    'date': creation_time
+                })
+
+        restore_points.sort(key=lambda x: x['date'], reverse=True)
+        return restore_points
+
+    except subprocess.CalledProcessError as e:
+        print(f"Error retrieving restore points: {e}")
+        return []
+
+
+@app.route('/api/Backup/fetch', methods=['POST'])
+@cross_origin()
+def fetch_backup():
+    enable_system_restore()
+    try:
+        backups = get_restore_points()
+        print(str(backups))
+        for i in backups:
+            recent_name = i["name"]
+            if "AM " in recent_name:
+                recent_name = recent_name.replace("AM ", "")
+            if "PM " in recent_name:
+                recent_name = recent_name.replace("PM ", "")
+            i["name"] = recent_name
+        return jsonify(backups)
+    except Exception as e:
+        return jsonify({"Status": "Error", "Message": str(e)})
+
+@app.route('/api/Backup/create', methods=['POST'])
+@cross_origin()
+def create_backup():
+    data = request.json
+    backup_name = data['backup_name']
+    try:
+        command = f'PowerShell -Command "Checkpoint-Computer -Description \'{backup_name}\' -RestorePointType \'APPLICATION_INSTALL\'"'
+        subprocess.run(command, shell=True, check=True)
+        return jsonify({"Status": "Success", "Message": f"Backup '{backup_name}' created successfully!"})
+    except subprocess.CalledProcessError as e:
+        return jsonify({"Status": "Error", "Message": f"Failed to create restore point: {e}"})
+
+@app.route('/api/Backup/apply', methods=['POST'])
+@cross_origin()
+def apply_backup():
+    data = request.json
+    sequence_number = data.get('sequence_number')
+    backup_name = data.get('backup_name')
+
+    if sequence_number is None or backup_name is None:
+        return jsonify({"Status": "Error", "Message": "Missing sequence_number or backup_name"}), 400
+
+    try:
+        command = f'PowerShell -Command "Restore-Computer -RestorePoint {sequence_number} -Confirm:$false"'
+        subprocess.run(command, shell=True, check=True)
+
+        response = jsonify({"Status": "Success", "Message": f"Backup '{backup_name}' applied successfully!"})
+
+        shutdown_command = f'shutdown /r /t 10 /c "System will restart in 10 seconds. To Apply your Backup! {backup_name}"'
+        subprocess.Popen(shutdown_command, shell=True) 
+        return response
+
+    except subprocess.CalledProcessError as e:
+        return jsonify({"Status": "Error", "Message": f"Failed to apply restore point: {e}"})
+
 
 
 performance_settings_path = os.path.join(os.path.dirname(__file__), "Tweaks", "tweaks_config.json")

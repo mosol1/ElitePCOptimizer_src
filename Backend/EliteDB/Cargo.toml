@@ -14,3 +14,4 @@ zeroize = "1.8.1"
 zeroize_alloc = "0.1.2"
 winapi = { version = "0.3", features = ["memoryapi", "processthreadsapi", "handleapi", "debugapi"] }
 base64 = "0.21"
+futures = "0.3"

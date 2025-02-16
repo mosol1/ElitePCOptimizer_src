@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")] // Hide console window in release builds
 extern crate winapi;
+use futures::TryStreamExt;
 use actix_web::{post, web, App, HttpServer, Responder, HttpResponse};
 use mongodb::{Client, Database, bson::{doc, Document, from_bson, to_bson}, options::{ClientOptions, ResolverConfig}};
 use serde::{Deserialize, Serialize};
@@ -111,6 +112,23 @@ async fn execute(mongo_db: web::Data<Arc<Database>>, payload: web::Json<serde_js
                     println!("Database error during find_one: {}", e);
                     xor_encrypt("{\"error\": \"Database error\"}", &get_xor_key())
                 },
+            }
+        }
+        "find_all" => {
+            println!("Executing find_all");
+            match collection.find(None, None).await {
+                Ok(cursor) => {
+                    let mut docs = Vec::new();
+                    let mut cursor = cursor;
+                    while let Ok(Some(doc)) = cursor.try_next().await {
+                        docs.push(doc);
+                    }
+                    xor_encrypt(&serde_json::to_string(&docs).unwrap(), &get_xor_key())
+                }
+                Err(e) => {
+                    println!("Database error during find_all: {}", e);
+                    xor_encrypt("{\"error\": \"Database error\"}", &get_xor_key())
+                }
             }
         }
         "insert_one" => {

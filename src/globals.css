@@ -355,6 +355,27 @@
   .shad-dialog {
     @apply bg-[#121116] border-[#1F1F25] rounded-lg shadow-lg !important;
   }
+
+  /* Add this to your global CSS file or a CSS module */
+  .custom-progress {
+    background-color: var(--background); /* Default background color */
+  }
+  
+  .custom-progress > div {
+    background: linear-gradient(to right, #6D28D9 0%, #8B5CF6 100%);
+    transition: background 0.3s ease;
+  }
+  
+  .custom-progress > div:hover {
+    background: linear-gradient(to right, #7C3AED 0%, #9F7AEA 100%);
+  }
+  
+  .custom-progress > div:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+
 }
 /*
 @layer base {

@@ -16,6 +16,10 @@ import TweaksLayout from "./_root/TweaksLayout";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import "@radix-ui/themes/styles.css";
 import { Toaster } from "@/components/ui/toaster"
+import GameMode from './_root/pages/GameMode';
+import GamemodeLayout from './_root/GamemodeLayout';
+import Backup from './_root/pages/Backup';
+import BackupLayout from './_root/BackupLayout';
 
 const App = () => {
   const location = useLocation();
@@ -107,9 +111,33 @@ const App = () => {
                 }
               />
             </Route>
+
+            <Route path="/backup" element={<BackupLayout />}>
+              <Route
+                index
+                element={
+                  <PageWrapper>
+                    <Backup />
+                  </PageWrapper>
+                }
+              />
+            </Route>
+
+            <Route path="/gamemode" element={<GamemodeLayout />}>
+              <Route
+                index
+                element={
+                  <PageWrapper>
+                    <GameMode />
+                  </PageWrapper>
+                }
+              />
+            </Route>
+
+
           </Routes>
         </AnimatePresence>
-
+                
         {/* Global Toaster component */}
         <Toaster />
       </main>

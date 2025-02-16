@@ -1,3 +1,5 @@
+import { Search } from "lucide-react";
+
 interface NavbarProps {
     selectedTab: string;
     setSelectedTab: (tab: string) => void;
@@ -39,11 +41,7 @@ interface NavbarProps {
         </div>
   
         <div className="flex items-center w-60 px-2 py-1 bg-transparent border border-[#4e4e4e] rounded-lg">
-          <img
-            src="/assets/icons/search.png"
-            alt="Search Icon"
-            className="w-3 h-3 opacity-50"
-          />
+          <Search className="mr-2 h-5 w-5 text-gray-400" />
           <input
             type="text"
             placeholder="Search"
