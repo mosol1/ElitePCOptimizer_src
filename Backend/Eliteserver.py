@@ -1082,7 +1082,6 @@ def get_user_info():
 @app.route('/api/reviews_info', methods=['GET'])
 @cross_origin()
 def get_reviews():
-    reviews = backend.sendcmd("Reviews", 'find_all', {})
     reviews = [
         {
             "id": 1,
