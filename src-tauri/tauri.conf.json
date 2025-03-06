@@ -8,7 +8,7 @@
       "timestampUrl": ""
     },
     "publisher": "Elite Tweaking Utilities ©",
-    "copyright": "Copyright Notice",
+    "copyright": "Copyright Elite Tweaking Utilities © 2025",
     "icon": [
       "icons/icon.ico"
     ],
@@ -40,7 +40,7 @@
         "title": "Elite PC Optimizer",
         "width": 1550,
         "height": 870,
-        "resizable": true,
+        "resizable": false,
         "fullscreen": false,
         "transparent": true,
         "decorations": false

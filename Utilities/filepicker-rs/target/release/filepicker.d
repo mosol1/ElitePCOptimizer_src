@@ -1,0 +1,1 @@
+C:\Users\Solar\Downloads\utilities-filepicker-rs-v0.1\utilities-filepicker-rs-v0.1\filepicker-rs\target\release\filepicker.exe: C:\Users\Solar\Downloads\utilities-filepicker-rs-v0.1\utilities-filepicker-rs-v0.1\filepicker-rs\src\main.rs

@@ -228,10 +228,10 @@ const Home = () => {
   
         {/* Button */}
         <button
-          className="shad-button_primary mt-7 px-5 py-3 text-xs h-[40px] w-[100px] font-extrabold text-accent-text whitespace-nowrap motion-preset-bounce hover:scale-105"
+          className="relative shad-button_primary mt-7 px-5 py-3 text-xs h-[40px] w-[100px] font-extrabold text-accent-text whitespace-nowrap motion-preset-bounce hover:scale-105"
           onClick={() => navigate("/tweaks")}
         >
-          <span className="animate-ping absolute top-0 right-0 inline-flex h-3 w-3 rounded-full bg-[#AF89EC] opacity-75"></span>
+          <span className="absolute top-0 right-0 h-3 w-3 rounded-full bg-[#AF89EC] animate-ping opacity-75"></span>
           Goto Tweaks
         </button>
       </div>

@@ -22,6 +22,7 @@ interface NavbarProps {
             "Processor",
             "GPU",
             "Network",
+            "Exclusive",
             "Premium",
             "Free",
             "Favourites",
@@ -31,7 +32,7 @@ interface NavbarProps {
               onClick={() => setSelectedTab(item)}
               className={`text-xs font-medium px-3 py-2 rounded-lg transition-colors ${
                 selectedTab === item
-                  ? "bg-[#5B2AAB] text-white"
+                  ? "shad-button_accent text-white"
                   : "bg-[rgba(255,255,255,0.03)] text-[rgba(255,255,255,0.5)] hover:bg-gray-800 hover:text-white"
               }`}
             >

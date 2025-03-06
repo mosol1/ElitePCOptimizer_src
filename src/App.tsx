@@ -11,15 +11,20 @@ import PageWrapper from './components/PageWrapper';
 import { AnimatePresence } from 'framer-motion';
 import WarningPage from './_Preopen/WarningPage';
 import CreateRestoreBackup from './_Preopen/CreateRestoreBackup';
-import Tweaks from "./_root/pages/Tweaks";
+import Tweaks from "./_root/pages/Tweaks/Tweaks";
 import TweaksLayout from "./_root/TweaksLayout";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import "@radix-ui/themes/styles.css";
 import { Toaster } from "@/components/ui/toaster"
-import GameMode from './_root/pages/GameMode';
+import GameMode from './_root/pages/GameMode/GameMode';
 import GamemodeLayout from './_root/GamemodeLayout';
 import Backup from './_root/pages/Backup';
 import BackupLayout from './_root/BackupLayout';
+import DiscountOffer from './components/shared/DiscountOffer';
+import Debloat from './_root/pages/Tweaks/Debloat';
+import Fixes from './_root/pages/Tweaks/Fixes';
+import Loader from './_Preopen/loader';
+import GameMode_Launch from './_root/pages/GameMode/GameMode_Launch';
 
 const App = () => {
   const location = useLocation();
@@ -35,7 +40,19 @@ const App = () => {
       window.removeEventListener("contextmenu", handleContextMenu);
     };
   }, []);
-  
+
+  // Paths where DiscountOffer should NOT be shown
+  const hiddenDiscountPaths = [
+    '/',
+    '/landing',
+    '/sign-in',
+    '/sign-up',
+    '/warning',
+    '/CreateRestoreBackup'
+  ];
+
+  const showDiscountOffer = !hiddenDiscountPaths.includes(location.pathname);
+
   return (
     <ScrollArea type="always" className="h-screen w-screen">
       <main className="flex h-full overflow-hidden">
@@ -44,6 +61,15 @@ const App = () => {
             {/* Default Landing Page Layout for / */}
             <Route
               path="/"
+              element={
+                <PageWrapper>
+                  <Loader />
+                </PageWrapper>
+              }
+            />
+
+            <Route
+              path="/landing"
               element={
                 <PageWrapper>
                   <LandingPageLayout />
@@ -100,13 +126,36 @@ const App = () => {
                 }
               />
             </Route>
-
+            
+            {/* Tweaks Category*/}
             <Route path="/Tweaks" element={<TweaksLayout />}>
               <Route
                 index
                 element={
                   <PageWrapper>
                     <Tweaks />
+                  </PageWrapper>
+                }
+              />
+            </Route>
+
+            <Route path="/Tweaks/Debloat" element={<TweaksLayout />}>
+              <Route
+                index
+                element={
+                  <PageWrapper>
+                    <Debloat />
+                  </PageWrapper>
+                }
+              />
+            </Route>
+
+            <Route path="/Tweaks/Fixes" element={<TweaksLayout />}>
+              <Route
+                index
+                element={
+                  <PageWrapper>
+                    <Fixes />
                   </PageWrapper>
                 }
               />
@@ -134,12 +183,25 @@ const App = () => {
               />
             </Route>
 
+            <Route path="/gamemode/launch" element={<GamemodeLayout />}>
+              <Route
+                index
+                element={
+                  <PageWrapper>
+                    <GameMode_Launch />
+                  </PageWrapper>
+                }
+              />
+            </Route>
 
           </Routes>
         </AnimatePresence>
                 
         {/* Global Toaster component */}
         <Toaster />
+
+        {/* Conditionally show DiscountOffer */}
+        {showDiscountOffer && <DiscountOffer />}
       </main>
     </ScrollArea>
   );
